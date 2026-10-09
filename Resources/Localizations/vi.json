@@ -1,0 +1,22 @@
+{
+  "Name": "Tiếng Việt",
+  "Type": "Vietnamese",
+  "Texts": {
+    "connect.success": "Kết nối thành công",
+    "language.changed": "Đã đổi ngôn ngữ sang {0}",
+    "language.unsupported": "Ngôn ngữ này chưa được hỗ trợ",
+    "auth.login_success": "Đăng nhập thành công",
+    "auth.register_success": "Đăng ký thành công",
+    "auth.invalid_username": "Tên đăng nhập phải dài 4-20 ký tự, chỉ gồm chữ thường, số và dấu _",
+    "auth.invalid_password": "Mật khẩu phải dài từ {0} đến {1} ký tự",
+    "auth.wrong_credentials": "Sai tên đăng nhập hoặc mật khẩu",
+    "auth.username_taken": "Tên đăng nhập đã có người dùng",
+    "auth.already_online": "Tài khoản đang đăng nhập ở nơi khác",
+    "auth.error": "Có lỗi xảy ra, vui lòng thử lại sau",
+    "character.invalid_name": "Tên nhân vật phải dài 3-16 ký tự, chỉ gồm chữ, số và dấu _",
+    "character.name_taken": "Tên nhân vật đã có người dùng",
+    "character.already_exists": "Tài khoản đã có nhân vật",
+    "character.none": "Bạn chưa có nhân vật",
+    "character.created": "Tạo nhân vật thành công"
+  }
+}

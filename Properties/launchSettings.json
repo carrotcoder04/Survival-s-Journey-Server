@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "SurvivalsJourneyServer": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "DOTNET_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

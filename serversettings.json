@@ -1,0 +1,9 @@
+{
+  "Server": {
+    "TcpPort": 6787,
+    "HandshakeTimeoutSeconds": 10,
+    "HeartbeatTimeoutSeconds": 20,
+    "SessionGraceSeconds": 60,
+    "PausedSessionGraceSeconds": 300
+  }
+}

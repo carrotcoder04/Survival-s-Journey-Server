@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SurvivalsJourneyServer", "SurvivalsJourneyServer.csproj", "{65F6F4F8-2BD8-4957-A58E-B8E6854B5F47}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NetworkServer", "..\..\Library\NetworkServer\NetworkServer\NetworkServer.csproj", "{B0C910EC-FB58-499B-A818-C0EFA445341B}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{65F6F4F8-2BD8-4957-A58E-B8E6854B5F47}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{65F6F4F8-2BD8-4957-A58E-B8E6854B5F47}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{65F6F4F8-2BD8-4957-A58E-B8E6854B5F47}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{65F6F4F8-2BD8-4957-A58E-B8E6854B5F47}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B0C910EC-FB58-499B-A818-C0EFA445341B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B0C910EC-FB58-499B-A818-C0EFA445341B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B0C910EC-FB58-499B-A818-C0EFA445341B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B0C910EC-FB58-499B-A818-C0EFA445341B}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

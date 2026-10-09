@@ -1,0 +1,30 @@
+namespace SurvivalsJourneyServer.Data.Models;
+
+// Bản sao dùng cho lưu nền, tách khỏi object đang được game sửa.
+
+public partial class CharacterStats
+{
+    internal CharacterStats CloneForSave(int charId)
+    {
+        var copy = (CharacterStats)MemberwiseClone();
+        copy.CharId = charId;
+        return copy;
+    }
+}
+
+public partial class Item
+{
+    internal Item CloneForSave(int ownerId)
+    {
+        var copy = (Item)MemberwiseClone();
+        copy.OwnerId = ownerId;
+        copy.Template = null!;
+        copy.Attrs = Attrs?.Clone();
+        return copy;
+    }
+}
+
+public partial class ItemAttrs
+{
+    internal ItemAttrs Clone() => (ItemAttrs)MemberwiseClone();
+}

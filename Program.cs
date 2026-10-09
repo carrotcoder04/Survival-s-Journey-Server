@@ -1,0 +1,86 @@
+using System.Text;
+using SurvivalsJourneyServer.Configuration;
+using SurvivalsJourneyServer.Data;
+using SurvivalsJourneyServer.Data.GameData;
+using SurvivalsJourneyServer.Data.Ids;
+using SurvivalsJourneyServer.Data.Items;
+using SurvivalsJourneyServer.Data.Persistence;
+using SurvivalsJourneyServer.Game;
+using SurvivalsJourneyServer.Hosting;
+using SurvivalsJourneyServer.Localizations;
+using SurvivalsJourneyServer.Network;
+using Serilog;
+using Serilog.Events;
+
+namespace SurvivalsJourneyServer;
+
+/// <summary>
+/// Server quản lý tài khoản, nhân vật và dữ liệu lưu trữ. Gameplay trong trận do Photon Fusion lo,
+/// nên server này không đồng bộ di chuyển và không có Master Server hay kiểm tra version.
+/// </summary>
+public static class Program
+{
+    public static async Task Main(string[] args)
+    {
+        Console.OutputEncoding = Encoding.UTF8;
+        Log.Logger = new LoggerConfiguration()
+            .MinimumLevel.Information()
+            .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+            .MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information)
+            .MinimumLevel.Override("Microsoft.EntityFrameworkCore", LogEventLevel.Error)
+            .Enrich.FromLogContext()
+            .WriteTo.Console()
+            .WriteTo.File("Logs/sj-.log", rollingInterval: RollingInterval.Day, retainedFileCountLimit: 14)
+            .CreateLogger();
+
+        try
+        {
+            var builder = Host.CreateApplicationBuilder(args);
+            builder.Services.AddSerilog();
+
+            // Cấu hình riêng của từng server (cổng, thời gian giữ phiên) nằm ở serversettings.json,
+            // nạp sau appsettings nên ghi đè được. Biến môi trường và tham số dòng lệnh vẫn ưu tiên cao nhất.
+            builder.Configuration
+                .AddJsonFile("serversettings.json", optional: false, reloadOnChange: true)
+                .AddJsonFile($"serversettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
+                .AddEnvironmentVariables()
+                .AddCommandLine(args);
+
+            builder.Services.Configure<ServerOptions>(builder.Configuration.GetSection(ServerOptions.SectionName));
+            builder.Services.Configure<PersistenceOptions>(builder.Configuration.GetSection(PersistenceOptions.SectionName));
+
+            builder.Services.AddDatabase(builder.Configuration);
+            builder.Services.AddSingleton<LanguageManager>();
+            builder.Services.AddSingleton<PersistenceService>();
+
+            // Nạp lúc khởi động, theo thứ tự đăng ký. Thêm cache hoặc bộ sinh Id mới: thêm một dòng ở đây.
+            builder.Services.AddStartupLoader<ItemTemplateCache>();
+            builder.Services.AddStartupLoader<ItemIdSequence>();
+            builder.Services.AddSingleton<ItemFactory>();
+
+            builder.Services.AddSingleton<CharacterFactory>();
+            builder.Services.AddSingleton<TcpServer>();
+
+            // Chạy theo thứ tự đăng ký: DB lỗi thì TCP server không mở cổng.
+            builder.Services.AddHostedService<DatabaseStartupService>();
+            builder.Services.AddHostedService<DataStartupService>();
+            // Đăng ký trước TCP: khi tắt, TCP dừng trước rồi mới flush lần cuối.
+            builder.Services.AddHostedService<PersistenceHostedService>();
+            builder.Services.AddHostedService<TcpHostedService>();
+            builder.Services.AddHostedService<SessionMonitorService>();
+
+            using var host = builder.Build();
+            Log.Information("Survival's Journey server starting ({Environment})", builder.Environment.EnvironmentName);
+            await host.RunAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Fatal(ex, "Survival's Journey server terminated unexpectedly");
+            Environment.ExitCode = 1;
+        }
+        finally
+        {
+            await Log.CloseAndFlushAsync();
+        }
+    }
+}

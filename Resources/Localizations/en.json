@@ -1,0 +1,22 @@
+{
+  "Name": "English",
+  "Type": "English",
+  "Texts": {
+    "connect.success": "Connected successfully",
+    "language.changed": "Language changed to {0}",
+    "language.unsupported": "This language is not supported yet",
+    "auth.login_success": "Logged in successfully",
+    "auth.register_success": "Registered successfully",
+    "auth.invalid_username": "Username must be 4-20 characters: lowercase letters, digits and _",
+    "auth.invalid_password": "Password must be {0} to {1} characters long",
+    "auth.wrong_credentials": "Wrong username or password",
+    "auth.username_taken": "This username is already taken",
+    "auth.already_online": "This account is logged in somewhere else",
+    "auth.error": "Something went wrong, please try again later",
+    "character.invalid_name": "Character name must be 3-16 characters: letters, digits and _ only",
+    "character.name_taken": "This character name is already taken",
+    "character.already_exists": "This account already has a character",
+    "character.none": "You don't have a character yet",
+    "character.created": "Character created"
+  }
+}

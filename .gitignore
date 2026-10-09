@@ -1,0 +1,7 @@
+bin/
+obj/
+Logs/
+.idea/
+*.sln.DotSettings.user
+appsettings.Production.json
+Data/.DS_Store

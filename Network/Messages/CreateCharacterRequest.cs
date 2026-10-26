@@ -1,4 +1,5 @@
 using MemoryPack;
+using SurvivalsJourneyServer.Data.Models;
 
 namespace SurvivalsJourneyServer.Network.Messages;
 
@@ -6,4 +7,5 @@ namespace SurvivalsJourneyServer.Network.Messages;
 public partial class CreateCharacterRequest
 {
     public string Name { get; set; } = string.Empty;
+    public CharacterClass Class { get; set; }
 }

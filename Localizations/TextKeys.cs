@@ -25,4 +25,16 @@ public static class TextKeys
     public const string CharacterAlreadyExists = "character.already_exists";
     public const string CharacterNone = "character.none";
     public const string CharacterCreated = "character.created";
+    public const string CharacterInvalidClass = "character.invalid_class";
+
+    public const string InventoryItemNotFound = "inventory.item_not_found";
+    public const string InventoryInvalidSlot = "inventory.invalid_slot";
+    public const string InventoryInvalidQuantity = "inventory.invalid_quantity";
+    public const string InventorySlotOccupied = "inventory.slot_occupied";
+    public const string InventoryBagFull = "inventory.bag_full";
+    public const string InventoryItemEquipped = "inventory.item_equipped";
+    public const string InventoryCannotEquip = "inventory.cannot_equip";
+    public const string InventorySlotEmpty = "inventory.slot_empty";
+
+    public const string CurrencyNotEnoughGold = "currency.not_enough_gold";
 }

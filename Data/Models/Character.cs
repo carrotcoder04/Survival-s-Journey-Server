@@ -10,6 +10,7 @@ public partial class Character
     [MemoryPackIgnore]
     public int UserId { get; set; }
     public string Name { get; set; } = string.Empty;
+    public CharacterClass Class { get; set; }
     public int Level { get; set; } = 1;
     public long Exp { get; set; }
     public long Gold { get; set; }

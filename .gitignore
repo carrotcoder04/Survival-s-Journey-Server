@@ -5,3 +5,4 @@ Logs/
 *.sln.DotSettings.user
 appsettings.Production.json
 Data/.DS_Store
+.claude/

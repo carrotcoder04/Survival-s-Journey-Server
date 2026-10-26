@@ -9,6 +9,9 @@ using SurvivalsJourneyServer.Data;
 using SurvivalsJourneyServer.Data.Items;
 using SurvivalsJourneyServer.Data.Persistence;
 using SurvivalsJourneyServer.Game;
+using SurvivalsJourneyServer.Game.Currency;
+using SurvivalsJourneyServer.Game.Inventory;
+using SurvivalsJourneyServer.Game.Stats;
 using SurvivalsJourneyServer.Localizations;
 using SurvivalsJourneyServer.Network.Handshake;
 using SurvivalsJourneyServer.Network.Session;
@@ -36,6 +39,9 @@ public sealed class TcpServer : BaseTcpServer
     public PersistenceService Persistence { get; }
     public ItemFactory Items { get; }
     public CharacterFactory Characters { get; }
+    public InventoryService Inventory { get; }
+    public CurrencyService Currency { get; }
+    public CombatStatsCalculator CombatStats { get; }
 
     public TcpServer(
         IOptions<ServerOptions> serverOptions,
@@ -43,7 +49,10 @@ public sealed class TcpServer : BaseTcpServer
         LanguageManager languages,
         PersistenceService persistence,
         ItemFactory items,
-        CharacterFactory characters) : base(serverOptions.Value.TcpPort)
+        CharacterFactory characters,
+        InventoryService inventory,
+        CurrencyService currency,
+        CombatStatsCalculator combatStats) : base(serverOptions.Value.TcpPort)
     {
         Options = serverOptions.Value;
         Db = db;
@@ -51,6 +60,9 @@ public sealed class TcpServer : BaseTcpServer
         Persistence = persistence;
         Items = items;
         Characters = characters;
+        Inventory = inventory;
+        Currency = currency;
+        CombatStats = combatStats;
     }
 
     /// <summary>Mọi phiên, kể cả phiên đang chờ kết nối lại (<see cref="Client.IsSuspended"/>).</summary>

@@ -18,12 +18,14 @@ public class ItemConf : IEntityTypeConfiguration<Item>
             x.OwnerId,
             x.Container
         });
+        // Không unique: lưu write-behind chỉ ghi trạng thái cuối, hai item đổi chỗ cho nhau sẽ tạo
+        // hai câu UPDATE mà thứ tự không đảm bảo, unique index sẽ chặn. InventoryService giữ quy tắc một ô một item.
         builder.HasIndex(x => new
         {
             x.OwnerId,
             x.Container,
             x.Slot
-        }).IsUnique();
+        });
         builder.HasOne<Character>()
             .WithMany(x => x.Items)
             .HasForeignKey(x => x.OwnerId)

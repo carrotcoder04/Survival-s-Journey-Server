@@ -10,6 +10,8 @@ public partial class CharacterStats
         copy.CharId = charId;
         return copy;
     }
+
+    internal CharacterStats Copy() => (CharacterStats)MemberwiseClone();
 }
 
 public partial class Item
@@ -19,6 +21,14 @@ public partial class Item
         var copy = (Item)MemberwiseClone();
         copy.OwnerId = ownerId;
         copy.Template = null!;
+        copy.Attrs = Attrs?.Clone();
+        return copy;
+    }
+
+    /// <summary>Bản sao để gửi cho client, tách khỏi object game đang sửa.</summary>
+    internal Item Copy()
+    {
+        var copy = (Item)MemberwiseClone();
         copy.Attrs = Attrs?.Clone();
         return copy;
     }

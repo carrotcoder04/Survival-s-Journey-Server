@@ -30,6 +30,9 @@ namespace SurvivalsJourneyServer.Data.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<byte>("Class")
+                        .HasColumnType("tinyint unsigned");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
@@ -132,8 +135,7 @@ namespace SurvivalsJourneyServer.Data.Migrations
 
                     b.HasIndex("OwnerId", "Container");
 
-                    b.HasIndex("OwnerId", "Container", "Slot")
-                        .IsUnique();
+                    b.HasIndex("OwnerId", "Container", "Slot");
 
                     b.ToTable("Items");
                 });

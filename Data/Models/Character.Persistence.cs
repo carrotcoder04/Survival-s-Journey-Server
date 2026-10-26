@@ -9,6 +9,14 @@ public partial class Character : IPersistentEntity
     private CharacterTracking? tracking;
 
     /// <summary>
+    /// Lock nghiệp vụ của nhân vật: mọi thao tác đọc-sửa túi đồ, trang bị, tiền phải chạy trong lock này,
+    /// vì request của client và các nguồn khác (thưởng trận đấu...) có thể đến cùng lúc.
+    /// </summary>
+    [NotMapped]
+    [MemoryPackIgnore]
+    public Lock Sync { get; } = new();
+
+    /// <summary>
     /// Đánh dấu thay đổi để lưu định kỳ. Quy ước: sửa giá trị trước rồi mới đánh dấu,
     /// khi đó thay đổi chắc chắn được lưu ở lần flush này hoặc lần sau.
     /// </summary>

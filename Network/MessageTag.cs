@@ -21,4 +21,11 @@ public enum MessageTag : ushort
     EnterGame = 52,
 
     // GameState: chỉ dữ liệu bền (profile, kết quả trận, kho đồ...). Gameplay trong trận do Photon lo.
+    // Request và response dùng chung tag.
+    GetCombatStats = 60,
+    MoveItem = 61,
+    SplitItem = 62,
+    DiscardItem = 63,
+    EquipItem = 64,
+    UnequipItem = 65,
 }

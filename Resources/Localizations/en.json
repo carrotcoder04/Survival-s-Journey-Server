@@ -17,6 +17,16 @@
     "character.name_taken": "This character name is already taken",
     "character.already_exists": "This account already has a character",
     "character.none": "You don't have a character yet",
-    "character.created": "Character created"
+    "character.created": "Character created",
+    "character.invalid_class": "Invalid character class",
+    "inventory.item_not_found": "Item not found",
+    "inventory.invalid_slot": "Invalid slot",
+    "inventory.invalid_quantity": "Invalid quantity",
+    "inventory.slot_occupied": "That slot is already taken",
+    "inventory.bag_full": "Your bag is full",
+    "inventory.item_equipped": "Unequip the item first",
+    "inventory.cannot_equip": "This item cannot be equipped",
+    "inventory.slot_empty": "That equipment slot is empty",
+    "currency.not_enough_gold": "Not enough gold"
   }
 }

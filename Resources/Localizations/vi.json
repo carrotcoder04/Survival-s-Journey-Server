@@ -17,6 +17,16 @@
     "character.name_taken": "Tên nhân vật đã có người dùng",
     "character.already_exists": "Tài khoản đã có nhân vật",
     "character.none": "Bạn chưa có nhân vật",
-    "character.created": "Tạo nhân vật thành công"
+    "character.created": "Tạo nhân vật thành công",
+    "character.invalid_class": "Hệ nhân vật không hợp lệ",
+    "inventory.item_not_found": "Không tìm thấy vật phẩm",
+    "inventory.invalid_slot": "Ô không hợp lệ",
+    "inventory.invalid_quantity": "Số lượng không hợp lệ",
+    "inventory.slot_occupied": "Ô này đã có vật phẩm",
+    "inventory.bag_full": "Túi đồ đã đầy",
+    "inventory.item_equipped": "Hãy tháo vật phẩm ra trước",
+    "inventory.cannot_equip": "Không thể trang bị vật phẩm này",
+    "inventory.slot_empty": "Ô trang bị đang trống",
+    "currency.not_enough_gold": "Không đủ vàng"
   }
 }

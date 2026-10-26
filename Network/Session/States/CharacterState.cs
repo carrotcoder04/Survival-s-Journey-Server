@@ -112,20 +112,26 @@ public sealed partial class CharacterState(Client client) : IClientState
                 throw new InvalidException(TextKeys.CharacterInvalidName);
             }
 
+            var characterClass = request?.Class ?? default;
+            if (!Enum.IsDefined(characterClass))
+            {
+                throw new InvalidException(TextKeys.CharacterInvalidClass);
+            }
+
             if (client.Character != null || await LoadCharacterAsync() != null)
             {
                 throw new InvalidException(TextKeys.CharacterAlreadyExists);
             }
 
-            var character = client.Server.Characters.Create(client.UserId!.Value, name);
+            var character = client.Server.Characters.Create(client.UserId!.Value, name, characterClass);
             await SaveNewAsync(character);
             client.AttachCharacter(character);
 
             result.Success = true;
             result.Character = character;
             result.Messages = [client.GetText(TextKeys.CharacterCreated)];
-            Log.Information("User {UserId} created character {Id} ({Name})",
-                client.UserId, character.Id, character.Name);
+            Log.Information("User {UserId} created character {Id} ({Name}, {Class})",
+                client.UserId, character.Id, character.Name, character.Class);
         }
         catch (InvalidException e)
         {

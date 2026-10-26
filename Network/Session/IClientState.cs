@@ -8,4 +8,9 @@ public interface IClientState : IMessageState<MessageTag, ClientStateId>
     void OnResumed()
     {
     }
+
+    /// <summary>Phiên đóng hẳn (đăng xuất, hết thời gian chờ kết nối lại, server tắt). Mặc định không làm gì.</summary>
+    void OnClosed()
+    {
+    }
 }

@@ -1,6 +1,7 @@
 using SurvivalsJourneyServer.Data.Models;
 using SurvivalsJourneyServer.Exceptions;
 using SurvivalsJourneyServer.Game.Inventory;
+using SurvivalsJourneyServer.Game.Matches;
 using SurvivalsJourneyServer.Localizations;
 using SurvivalsJourneyServer.Network.Messages;
 using Serilog;
@@ -8,8 +9,9 @@ using Serilog;
 namespace SurvivalsJourneyServer.Network.Session.States;
 
 /// <summary>
-/// Đã chọn nhân vật: xử lý các request về dữ liệu bền của nhân vật (profile, kho đồ, kết quả trận...).
-/// Gameplay trong trận (di chuyển, đánh nhau, phòng) do Photon Fusion lo, server không đồng bộ.
+/// Đã chọn nhân vật: xử lý các request về dữ liệu bền của nhân vật (profile, kho đồ, kết quả trận...)
+/// và xin vào phòng chơi (backend cấp vé, Dedicated Server chạy phòng).
+/// Gameplay trong trận (di chuyển, đánh nhau, sảnh chờ) do Photon Fusion lo, server không đồng bộ.
 /// Thêm request mới: thêm tag trong <see cref="MessageTag"/> rồi thêm một nhánh trong <see cref="Handle"/>.
 /// State chỉ đọc request và gửi kết quả; luật nghiệp vụ nằm trong các service ở namespace Game.
 /// </summary>
@@ -22,6 +24,10 @@ public sealed class GameState(Client client, Character character) : IClientState
     public Character Character { get; } = character;
 
     private InventoryService Inventory => Client.Server.Inventory;
+
+    private MatchService Matches => Client.Server.Matches;
+
+    private int roomBusy;
 
     public void OnEnter()
     {
@@ -48,6 +54,19 @@ public sealed class GameState(Client client, Character character) : IClientState
                 break;
             case MessageTag.UnequipItem:
                 Respond<UnequipItemRequest>(message, x => Inventory.Unequip(Character, x.Slot));
+                break;
+            case MessageTag.ListRooms:
+                Client.MemSend(MessageTag.ListRooms, new RoomListResult { Rooms = Matches.ListRooms() });
+                break;
+            case MessageTag.CreateRoom:
+                RespondRoom(MessageTag.CreateRoom, () => Matches.CreateAsync(Character));
+                break;
+            case MessageTag.JoinRoom:
+                var code = message.Reader.MemRead<JoinRoomRequest>()?.Code;
+                RespondRoom(MessageTag.JoinRoom, () => Task.FromResult(Matches.Join(Character, code)));
+                break;
+            case MessageTag.QuickMatch:
+                RespondRoom(MessageTag.QuickMatch, () => Matches.QuickMatchAsync(Character));
                 break;
         }
     }
@@ -83,6 +102,53 @@ public sealed class GameState(Client client, Character character) : IClientState
         }
 
         Client.MemSend(tag, result);
+    }
+
+    /// <summary>
+    /// Chạy một request xin vào phòng (có thể phải chờ Dedicated Server mở phòng) rồi trả vé về cùng tag.
+    /// Mỗi lúc chỉ một request; request đến khi đang chờ bị bỏ qua.
+    /// </summary>
+    private void RespondRoom(MessageTag tag, Func<Task<RoomTicket>> action)
+    {
+        if (Interlocked.Exchange(ref roomBusy, 1) == 1)
+        {
+            return;
+        }
+
+        _ = RunAsync();
+
+        async Task RunAsync()
+        {
+            var result = new RoomTicketResult();
+            try
+            {
+                var ticket = await action();
+                result.Success = true;
+                result.Code = ticket.Code;
+                result.Region = ticket.Region;
+                result.Ticket = ticket.Ticket;
+            }
+            catch (InvalidException e)
+            {
+                result.Messages = e.GetMessages(Client);
+            }
+            catch (Exception e)
+            {
+                Log.Error(e, "Character {Id} {Tag} thất bại", Character.Id, tag);
+                result.Messages = [Client.GetText(TextKeys.AuthError)];
+            }
+            finally
+            {
+                Volatile.Write(ref roomBusy, 0);
+            }
+
+            Client.MemSend(tag, result);
+        }
+    }
+
+    public void OnClosed()
+    {
+        Matches.OnPlayerClosed(Character.Id);
     }
 
     public void OnDisconnect(IProtocol<MessageTag> protocol)

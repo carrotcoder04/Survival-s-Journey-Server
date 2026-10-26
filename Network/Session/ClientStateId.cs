@@ -6,4 +6,7 @@ public enum ClientStateId
     Auth,
     Character,
     Game,
+
+    /// <summary>Kết nối của Dedicated Server, không phải người chơi.</summary>
+    GameServer,
 }

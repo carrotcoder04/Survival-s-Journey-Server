@@ -28,4 +28,19 @@ public enum MessageTag : ushort
     DiscardItem = 63,
     EquipItem = 64,
     UnequipItem = 65,
+
+    // GameState: phòng chơi (Game Session Manager). Request và response dùng chung tag.
+    ListRooms = 70,
+    CreateRoom = 71,
+    JoinRoom = 72,
+    QuickMatch = 73,
+
+    // Dedicated Server. ServerLogin gửi từ AuthState, các tag còn lại thuộc GameServerState.
+    ServerLogin = 80,
+    /// <summary>Backend gửi xuống Dedicated Server.</summary>
+    AssignMatch = 81,
+    MatchReady = 82,
+    MatchPlayers = 83,
+    MatchStarted = 84,
+    MatchClosed = 85,
 }

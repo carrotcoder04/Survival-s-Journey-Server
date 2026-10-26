@@ -37,4 +37,11 @@ public static class TextKeys
     public const string InventorySlotEmpty = "inventory.slot_empty";
 
     public const string CurrencyNotEnoughGold = "currency.not_enough_gold";
+
+    public const string RoomNoServer = "room.no_server";
+    public const string RoomAllocateFailed = "room.allocate_failed";
+    public const string RoomNotFound = "room.not_found";
+    public const string RoomFull = "room.full";
+    public const string RoomStarted = "room.started";
+    public const string ServerLoginFailed = "server.login_failed";
 }

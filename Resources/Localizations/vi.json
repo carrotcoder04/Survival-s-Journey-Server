@@ -27,6 +27,12 @@
     "inventory.item_equipped": "Hãy tháo vật phẩm ra trước",
     "inventory.cannot_equip": "Không thể trang bị vật phẩm này",
     "inventory.slot_empty": "Ô trang bị đang trống",
-    "currency.not_enough_gold": "Không đủ vàng"
+    "currency.not_enough_gold": "Không đủ vàng",
+    "room.no_server": "Hiện không có máy chủ trống, vui lòng thử lại sau",
+    "room.allocate_failed": "Không mở được phòng, vui lòng thử lại",
+    "room.not_found": "Không tìm thấy phòng",
+    "room.full": "Phòng đã đủ người",
+    "room.started": "Trận đấu đã bắt đầu",
+    "server.login_failed": "Sai secret của máy chủ"
   }
 }

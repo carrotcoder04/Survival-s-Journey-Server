@@ -8,6 +8,7 @@ using SurvivalsJourneyServer.Data.Persistence;
 using SurvivalsJourneyServer.Game;
 using SurvivalsJourneyServer.Game.Currency;
 using SurvivalsJourneyServer.Game.Inventory;
+using SurvivalsJourneyServer.Game.Matches;
 using SurvivalsJourneyServer.Game.Stats;
 using SurvivalsJourneyServer.Hosting;
 using SurvivalsJourneyServer.Localizations;
@@ -52,6 +53,7 @@ public static class Program
             builder.Services.Configure<ServerOptions>(builder.Configuration.GetSection(ServerOptions.SectionName));
             builder.Services.Configure<PersistenceOptions>(builder.Configuration.GetSection(PersistenceOptions.SectionName));
             builder.Services.Configure<InventoryOptions>(builder.Configuration.GetSection(InventoryOptions.SectionName));
+            builder.Services.Configure<MatchOptions>(builder.Configuration.GetSection(MatchOptions.SectionName));
 
             builder.Services.AddDatabase(builder.Configuration);
             builder.Services.AddSingleton<LanguageManager>();
@@ -66,6 +68,7 @@ public static class Program
             builder.Services.AddSingleton<CombatStatsCalculator>();
             builder.Services.AddSingleton<InventoryService>();
             builder.Services.AddSingleton<CurrencyService>();
+            builder.Services.AddSingleton<MatchService>();
             builder.Services.AddSingleton<TcpServer>();
 
             // Chạy theo thứ tự đăng ký: DB lỗi thì TCP server không mở cổng.

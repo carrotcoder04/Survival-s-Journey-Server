@@ -12,6 +12,7 @@ namespace SurvivalsJourneyServer.Network.Session.States;
 /// <summary>
 /// State đầu tiên sau handshake: đăng nhập hoặc đăng ký (đăng ký xong là đăng nhập luôn).
 /// Thành công thì chuyển sang <see cref="CharacterState"/>.
+/// Dedicated Server cũng kết nối như client thường rồi gửi MessageTag.ServerLogin để sang <see cref="GameServerState"/>.
 /// </summary>
 public sealed partial class AuthState(Client client) : IClientState
 {
@@ -28,6 +29,12 @@ public sealed partial class AuthState(Client client) : IClientState
 
     public void Handle(Message<MessageTag> message)
     {
+        if (message.Tag == MessageTag.ServerLogin)
+        {
+            ServerLogin(message.Reader.MemRead<ServerLoginRequest>());
+            return;
+        }
+
         if (message.Tag is not (MessageTag.Login or MessageTag.Register))
         {
             return;
@@ -99,6 +106,30 @@ public sealed partial class AuthState(Client client) : IClientState
         {
             client.ChangeState(new CharacterState(client));
         }
+    }
+
+    private void ServerLogin(ServerLoginRequest? request)
+    {
+        if (Volatile.Read(ref busy) == 1)
+        {
+            return;
+        }
+
+        var result = new ServerLoginResult();
+        if (!client.Server.Matches.CheckSecret(request?.Secret))
+        {
+            Log.Warning("Client {Id} server login rejected", client.Id);
+            result.Messages = [client.GetText(TextKeys.ServerLoginFailed)];
+            client.MemSend(MessageTag.ServerLogin, result);
+            return;
+        }
+
+        var server = client.Server.Matches.RegisterServer(client, request!.Name);
+        // Đổi state trước khi gửi: AssignMatch có thể đến ngay sau kết quả này.
+        client.ChangeState(new GameServerState(client, server));
+        result.Success = true;
+        result.ServerId = server.Id;
+        client.MemSend(MessageTag.ServerLogin, result);
     }
 
     private async Task<LocalAccount> LoginAsync(string username, string password)

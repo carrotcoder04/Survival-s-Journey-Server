@@ -11,6 +11,7 @@ using SurvivalsJourneyServer.Data.Persistence;
 using SurvivalsJourneyServer.Game;
 using SurvivalsJourneyServer.Game.Currency;
 using SurvivalsJourneyServer.Game.Inventory;
+using SurvivalsJourneyServer.Game.Matches;
 using SurvivalsJourneyServer.Game.Stats;
 using SurvivalsJourneyServer.Localizations;
 using SurvivalsJourneyServer.Network.Handshake;
@@ -42,6 +43,7 @@ public sealed class TcpServer : BaseTcpServer
     public InventoryService Inventory { get; }
     public CurrencyService Currency { get; }
     public CombatStatsCalculator CombatStats { get; }
+    public MatchService Matches { get; }
 
     public TcpServer(
         IOptions<ServerOptions> serverOptions,
@@ -52,7 +54,8 @@ public sealed class TcpServer : BaseTcpServer
         CharacterFactory characters,
         InventoryService inventory,
         CurrencyService currency,
-        CombatStatsCalculator combatStats) : base(serverOptions.Value.TcpPort)
+        CombatStatsCalculator combatStats,
+        MatchService matches) : base(serverOptions.Value.TcpPort)
     {
         Options = serverOptions.Value;
         Db = db;
@@ -63,6 +66,7 @@ public sealed class TcpServer : BaseTcpServer
         Inventory = inventory;
         Currency = currency;
         CombatStats = combatStats;
+        Matches = matches;
     }
 
     /// <summary>Mọi phiên, kể cả phiên đang chờ kết nối lại (<see cref="Client.IsSuspended"/>).</summary>
@@ -242,6 +246,15 @@ public sealed class TcpServer : BaseTcpServer
         if (!clients.TryRemove(new KeyValuePair<int, Client>(client.Id, client)))
         {
             return;
+        }
+
+        try
+        {
+            client.State?.OnClosed();
+        }
+        catch (Exception e)
+        {
+            Log.Error(e, "Client {Id} OnClosed thất bại", client.Id);
         }
 
         // Ghi lại lần lưu cuối trước khi bỏ ràng buộc tài khoản: phiên đăng nhập sau sẽ chờ nó.

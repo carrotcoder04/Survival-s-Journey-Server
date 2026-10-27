@@ -10,9 +10,12 @@ using SurvivalsJourneyServer.Data.Items;
 using SurvivalsJourneyServer.Data.Persistence;
 using SurvivalsJourneyServer.Game;
 using SurvivalsJourneyServer.Game.Currency;
+using SurvivalsJourneyServer.Game.Fusion;
 using SurvivalsJourneyServer.Game.Inventory;
 using SurvivalsJourneyServer.Game.Matches;
+using SurvivalsJourneyServer.Game.Shop;
 using SurvivalsJourneyServer.Game.Stats;
+using SurvivalsJourneyServer.Game.Upgrade;
 using SurvivalsJourneyServer.Localizations;
 using SurvivalsJourneyServer.Network.Handshake;
 using SurvivalsJourneyServer.Network.Session;
@@ -44,6 +47,9 @@ public sealed class TcpServer : BaseTcpServer
     public CurrencyService Currency { get; }
     public CombatStatsCalculator CombatStats { get; }
     public MatchService Matches { get; }
+    public ShopService Shop { get; }
+    public FusionService Fusion { get; }
+    public UpgradeService Upgrade { get; }
 
     public TcpServer(
         IOptions<ServerOptions> serverOptions,
@@ -55,7 +61,10 @@ public sealed class TcpServer : BaseTcpServer
         InventoryService inventory,
         CurrencyService currency,
         CombatStatsCalculator combatStats,
-        MatchService matches) : base(serverOptions.Value.TcpPort)
+        MatchService matches,
+        ShopService shop,
+        FusionService fusion,
+        UpgradeService upgrade) : base(serverOptions.Value.TcpPort)
     {
         Options = serverOptions.Value;
         Db = db;
@@ -67,6 +76,9 @@ public sealed class TcpServer : BaseTcpServer
         Currency = currency;
         CombatStats = combatStats;
         Matches = matches;
+        Shop = shop;
+        Fusion = fusion;
+        Upgrade = upgrade;
     }
 
     /// <summary>Mọi phiên, kể cả phiên đang chờ kết nối lại (<see cref="Client.IsSuspended"/>).</summary>

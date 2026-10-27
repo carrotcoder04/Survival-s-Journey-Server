@@ -14,8 +14,11 @@ public partial class Character
     public int Level { get; set; } = 1;
     public long Exp { get; set; }
     public long Gold { get; set; }
+    public long Gem { get; set; }
     public CharacterStats Stats { get; set; } = new();
     public List<Item> Items { get; set; } = new();
+    [MemoryPackIgnore]
+    public List<ShopPurchase> ShopPurchases { get; set; } = new();
     [MemoryPackIgnore]
     public DateTime CreatedAt { get; set; }
 }

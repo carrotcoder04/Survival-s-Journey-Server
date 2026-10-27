@@ -16,4 +16,6 @@ public partial class InventoryResult : Result
 
     /// <summary>Chỉ số chiến đấu mới khi đồ đang mặc thay đổi, null nếu không đổi.</summary>
     public CharacterStats? CombatStats { get; set; }
+
+    public long Gem { get; set; }
 }

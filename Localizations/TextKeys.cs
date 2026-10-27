@@ -36,7 +36,30 @@ public static class TextKeys
     public const string InventoryCannotEquip = "inventory.cannot_equip";
     public const string InventorySlotEmpty = "inventory.slot_empty";
 
+    /// <summary>{0}: cấp yêu cầu.</summary>
+    public const string InventoryLevelRequired = "inventory.level_required";
+    public const string InventoryWrongClass = "inventory.wrong_class";
+
     public const string CurrencyNotEnoughGold = "currency.not_enough_gold";
+    public const string CurrencyNotEnoughGem = "currency.not_enough_gem";
+
+    public const string ShopEntryNotFound = "shop.entry_not_found";
+    public const string ShopInvalidQuantity = "shop.invalid_quantity";
+
+    /// <summary>{0}: số lần còn được mua.</summary>
+    public const string ShopLimitReached = "shop.limit_reached";
+    public const string ShopCannotSell = "shop.cannot_sell";
+
+    public const string FusionInvalidItems = "fusion.invalid_items";
+
+    /// <summary>{0}: số món cần.</summary>
+    public const string FusionInvalidCount = "fusion.invalid_count";
+    public const string FusionMaxRarity = "fusion.max_rarity";
+    public const string FusionNoResult = "fusion.no_result";
+
+    public const string UpgradeNotEquipment = "upgrade.not_equipment";
+    public const string UpgradeMaxLevel = "upgrade.max_level";
+    public const string UpgradeNotEnoughMaterials = "upgrade.not_enough_materials";
 
     public const string RoomNoServer = "room.no_server";
     public const string RoomAllocateFailed = "room.allocate_failed";

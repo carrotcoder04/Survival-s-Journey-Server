@@ -1,13 +1,15 @@
+using Microsoft.Extensions.Options;
+using SurvivalsJourneyServer.Configuration;
 using SurvivalsJourneyServer.Data.Models;
 
 namespace SurvivalsJourneyServer.Game.Stats;
 
 /// <summary>
-/// Tính chỉ số chiến đấu cuối cùng của nhân vật: chỉ số gốc cộng chỉ số của đồ đang mặc.
+/// Tính chỉ số chiến đấu cuối cùng của nhân vật: chỉ số gốc cộng chỉ số của đồ đang mặc (nhân theo cấp nâng cấp).
 /// Đây là chỉ số vĩnh viễn; buff và nâng cấp tạm thời trong trận do Dedicated Server tự cộng thêm.
 /// Thêm nguồn chỉ số mới (nâng cấp item, kỹ năng bị động...) thì sửa ở đây.
 /// </summary>
-public sealed class CombatStatsCalculator
+public sealed class CombatStatsCalculator(IOptionsMonitor<UpgradeOptions> upgrade)
 {
     /// <summary>Gọi trong lock của nhân vật (<see cref="Character.Sync"/>).</summary>
     public CharacterStats Calculate(Character character)
@@ -17,7 +19,7 @@ public sealed class CombatStatsCalculator
         {
             if (item.Container == ContainerType.Equipped && item.Template.BaseData is { } bonus)
             {
-                Add(stats, bonus);
+                Add(stats, bonus, upgrade.CurrentValue.Multiplier(item.Attrs?.Level ?? 0));
             }
         }
 
@@ -53,17 +55,17 @@ public sealed class CombatStatsCalculator
         }
     }
 
-    private static void Add(CharacterStats stats, ItemBaseData bonus)
+    private static void Add(CharacterStats stats, ItemBaseData bonus, float multiplier)
     {
-        stats.MaxHealth += bonus.MaxHealth ?? 0f;
-        stats.MaxMana += bonus.MaxMana ?? 0f;
-        stats.Attack += bonus.Attack ?? 0f;
-        stats.Defense += bonus.Defense ?? 0f;
-        stats.CritRate += bonus.CritRate ?? 0f;
-        stats.CritDamage += bonus.CritDamage ?? 0f;
-        stats.AttackSpeed += bonus.AttackSpeed ?? 0f;
-        stats.MoveSpeed += bonus.MoveSpeed ?? 0f;
-        stats.CooldownReduction += bonus.CooldownReduction ?? 0f;
-        stats.SkillDamage += bonus.SkillDamage ?? 0f;
+        stats.MaxHealth += (bonus.MaxHealth ?? 0f) * multiplier;
+        stats.MaxMana += (bonus.MaxMana ?? 0f) * multiplier;
+        stats.Attack += (bonus.Attack ?? 0f) * multiplier;
+        stats.Defense += (bonus.Defense ?? 0f) * multiplier;
+        stats.CritRate += (bonus.CritRate ?? 0f) * multiplier;
+        stats.CritDamage += (bonus.CritDamage ?? 0f) * multiplier;
+        stats.AttackSpeed += (bonus.AttackSpeed ?? 0f) * multiplier;
+        stats.MoveSpeed += (bonus.MoveSpeed ?? 0f) * multiplier;
+        stats.CooldownReduction += (bonus.CooldownReduction ?? 0f) * multiplier;
+        stats.SkillDamage += (bonus.SkillDamage ?? 0f) * multiplier;
     }
 }

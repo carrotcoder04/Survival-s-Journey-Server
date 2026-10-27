@@ -38,3 +38,13 @@ public partial class ItemAttrs
 {
     internal ItemAttrs Clone() => (ItemAttrs)MemberwiseClone();
 }
+
+public partial class ShopPurchase
+{
+    internal ShopPurchase CloneForSave(int characterId)
+    {
+        var copy = (ShopPurchase)MemberwiseClone();
+        copy.CharacterId = characterId;
+        return copy;
+    }
+}

@@ -31,5 +31,7 @@
     <None Update="serversettings*.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Update="Resources\**\*" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Resources\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <Content Update="GameData\**\*" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="GameData\**\*" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

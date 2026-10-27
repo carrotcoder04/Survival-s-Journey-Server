@@ -29,6 +29,19 @@ public enum MessageTag
     EquipItem = 64,
     UnequipItem = 65,
 
+    // GameState: shop. Request và response dùng chung tag.
+    GetShop = 90,
+    BuyItem = 91,
+    SellItem = 92,
+
+    // GameState: ghép trang bị (N món cùng độ hiếm ra 1 món độ hiếm cao hơn). Request và response dùng chung tag.
+    GetFusionRules = 100,
+    Fuse = 101,
+
+    // GameState: nâng cấp trang bị. Request và response dùng chung tag.
+    GetUpgradeRules = 110,
+    UpgradeItem = 111,
+
     // GameState: phòng chơi (Game Session Manager). Request và response dùng chung tag.
     ListRooms = 70,
     CreateRoom = 71,

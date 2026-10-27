@@ -1,7 +1,11 @@
+using SurvivalsJourneyServer.Configuration;
 using SurvivalsJourneyServer.Data.Models;
 using SurvivalsJourneyServer.Exceptions;
+using SurvivalsJourneyServer.Game.Fusion;
 using SurvivalsJourneyServer.Game.Inventory;
 using SurvivalsJourneyServer.Game.Matches;
+using SurvivalsJourneyServer.Game.Shop;
+using SurvivalsJourneyServer.Game.Upgrade;
 using SurvivalsJourneyServer.Localizations;
 using SurvivalsJourneyServer.Network.Messages;
 using Serilog;
@@ -26,6 +30,12 @@ public sealed class GameState(Client client, Character character) : IClientState
     private InventoryService Inventory => Client.Server.Inventory;
 
     private MatchService Matches => Client.Server.Matches;
+
+    private ShopService Shop => Client.Server.Shop;
+
+    private FusionService Fusion => Client.Server.Fusion;
+
+    private UpgradeService Upgrade => Client.Server.Upgrade;
 
     private int roomBusy;
 
@@ -55,6 +65,45 @@ public sealed class GameState(Client client, Character character) : IClientState
             case MessageTag.UnequipItem:
                 Respond<UnequipItemRequest>(message, x => Inventory.Unequip(Character, x.Slot));
                 break;
+            case MessageTag.GetShop:
+                Client.MemSend(MessageTag.GetShop, new ShopInfo { Entries = Shop.List(Character).Select(ToInfo).ToArray() });
+                break;
+            case MessageTag.BuyItem:
+                Respond<BuyItemRequest, ShopResult>(message, (x, result) =>
+                {
+                    var change = Shop.Buy(Character, x.EntryId, x.Quantity);
+                    result.EntryId = change.EntryId;
+                    result.Bought = change.Bought;
+                    return change.Inventory;
+                }, saveNow: true);
+                break;
+            case MessageTag.SellItem:
+                Respond<SellItemRequest, ShopResult>(message, (x, _) => Shop.Sell(Character, x.ItemId, x.Quantity), saveNow: true);
+                break;
+            case MessageTag.GetFusionRules:
+                Client.MemSend(MessageTag.GetFusionRules, new FusionRulesInfo { Tiers = Fusion.Tiers.Select(ToInfo).ToArray() });
+                break;
+            case MessageTag.Fuse:
+                Respond<FuseRequest, FuseResult>(message, (x, result) =>
+                {
+                    var change = Fusion.Fuse(Character, x.ItemIds ?? []);
+                    result.Fused = change.Fused;
+                    result.ResultTemplateId = change.ResultTemplateId;
+                    return change.Inventory;
+                }, saveNow: true);
+                break;
+            case MessageTag.GetUpgradeRules:
+                Client.MemSend(MessageTag.GetUpgradeRules, ToInfo(Upgrade.Rules));
+                break;
+            case MessageTag.UpgradeItem:
+                Respond<UpgradeItemRequest, UpgradeResult>(message, (x, result) =>
+                {
+                    var change = Upgrade.Upgrade(Character, x.ItemId);
+                    result.Upgraded = change.Upgraded;
+                    result.Level = change.Level;
+                    return change.Inventory;
+                }, saveNow: true);
+                break;
             case MessageTag.ListRooms:
                 Client.MemSend(MessageTag.ListRooms, new RoomListResult { Rooms = Matches.ListRooms() });
                 break;
@@ -74,19 +123,32 @@ public sealed class GameState(Client client, Character character) : IClientState
     /// <summary>Đọc request, chạy một thao tác túi đồ và trả kết quả về cùng tag với request.</summary>
     private void Respond<TRequest>(Message<MessageTag> message, Func<TRequest, InventoryChange> action)
         where TRequest : class
+        => Respond<TRequest, InventoryResult>(message, (x, _) => action(x));
+
+    /// <summary>
+    /// Đọc request, chạy thao tác (có thể ghi thêm vào kết quả) rồi trả về cùng tag với request.
+    /// <paramref name="saveNow"/>: giao dịch tiền (mua, bán) thì lưu DB ngay thay vì chờ chu kỳ.
+    /// </summary>
+    private void Respond<TRequest, TResult>(
+        Message<MessageTag> message,
+        Func<TRequest, TResult, InventoryChange> action,
+        bool saveNow = false)
+        where TRequest : class
+        where TResult : InventoryResult, new()
     {
         var tag = message.Tag;
-        var result = new InventoryResult();
+        var result = new TResult();
         try
         {
             // Gói tin hỏng (không đọc được) thì coi như item không tồn tại.
             var request = message.Reader.MemRead<TRequest>()
                           ?? throw new InvalidException(TextKeys.InventoryItemNotFound);
-            var change = action(request);
+            var change = action(request, result);
             result.Success = true;
             result.Items = change.Items.ToArray();
             result.Removed = change.Removed.ToArray();
             result.Gold = change.Gold;
+            result.Gem = change.Gem;
             result.CombatStats = change.CombatStats;
         }
         catch (InvalidException e)
@@ -102,7 +164,59 @@ public sealed class GameState(Client client, Character character) : IClientState
         }
 
         Client.MemSend(tag, result);
+        if (saveNow && result.Success)
+        {
+            _ = SaveNowAsync(tag);
+        }
     }
+
+    private async Task SaveNowAsync(MessageTag tag)
+    {
+        try
+        {
+            await Client.Server.Persistence.SaveNowAsync(Character);
+        }
+        catch (Exception e)
+        {
+            // Dữ liệu vẫn nằm trong RAM và được lưu lại ở chu kỳ sau.
+            Log.Error(e, "Character {Id}: lưu ngay sau {Tag} thất bại", Character.Id, tag);
+        }
+    }
+
+    private static UpgradeRulesInfo ToInfo(UpgradeOptions x) => new()
+    {
+        MaxLevel = x.MaxLevel,
+        BonusPerLevel = x.BonusPerLevel,
+        MaterialTemplateId = x.MaterialTemplateId,
+        Steps = x.Steps.Select(s => new UpgradeStepInfo
+        {
+            Level = s.Level,
+            Materials = s.Materials,
+            Gold = s.Gold,
+            SuccessRate = s.SuccessRate,
+            DropOnFail = s.DropOnFail,
+        }).ToArray(),
+    };
+
+    private static FusionTierInfo ToInfo(FusionTier x) => new()
+    {
+        From = x.From,
+        Count = x.Count,
+        Currency = x.Currency,
+        Cost = x.Cost,
+        SuccessRate = x.SuccessRate,
+    };
+
+    private static ShopEntryInfo ToInfo((ShopEntry Entry, int Bought) x) => new()
+    {
+        Id = x.Entry.Id,
+        TemplateId = x.Entry.TemplateId,
+        Currency = x.Entry.Currency,
+        Price = x.Entry.Price,
+        Limit = x.Entry.Limit,
+        LimitPeriod = x.Entry.LimitPeriod,
+        Bought = x.Bought,
+    };
 
     /// <summary>
     /// Chạy một request xin vào phòng (có thể phải chờ Dedicated Server mở phòng) rồi trả vé về cùng tag.

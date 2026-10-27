@@ -19,6 +19,8 @@ public sealed class InventoryChange
 
     public long Gold { get; private set; }
 
+    public long Gem { get; private set; }
+
     /// <summary>Có thay đổi đồ đang mặc thì chỉ số chiến đấu cũng đổi.</summary>
     public bool EquipmentChanged { get; internal set; }
 
@@ -45,6 +47,7 @@ public sealed class InventoryChange
         Items = changed.Values.Select(x => x.Copy()).ToArray();
         Removed = removed.ToArray();
         Gold = character.Gold;
+        Gem = character.Gem;
         CombatStats = combatStats;
         return this;
     }

@@ -122,6 +122,16 @@ public sealed class InventoryService(
                 throw new InvalidException(TextKeys.InventoryCannotEquip);
             }
 
+            if (character.Level < item.Template.RequiredLevel)
+            {
+                throw new InvalidException(TextKeys.InventoryLevelRequired, item.Template.RequiredLevel);
+            }
+
+            if (!item.Template.AllowsClass(character.Class))
+            {
+                throw new InvalidException(TextKeys.InventoryWrongClass);
+            }
+
             var current = At(character, ContainerType.Equipped, (ushort)equipSlot);
             if (current != null)
             {
@@ -185,37 +195,46 @@ public sealed class InventoryService(
                 }
             }
 
-            var free = new Queue<int>(FreeSlots(character, ContainerType.Bag));
-            if (SlotsNeeded(character, rewards) > free.Count)
+            if (SlotsNeeded(character, rewards) > FreeSlots(character, ContainerType.Bag).Count())
             {
                 throw new InvalidException(TextKeys.InventoryBagFull);
             }
 
             var change = new InventoryChange();
-            foreach (var (templateId, quantity) in rewards)
-            {
-                var template = items.Templates.Get(templateId);
-                var left = quantity;
-                foreach (var stack in OpenStacks(character, template))
-                {
-                    var moved = Math.Min(left, template.MaxStack - stack.Quantity);
-                    stack.Quantity += moved;
-                    Modified(character, change, stack);
-                    left -= moved;
-                    if (left == 0)
-                    {
-                        break;
-                    }
-                }
+            AddCore(character, change, rewards);
+            return Finish(character, change);
+        }
+    }
 
-                while (left > 0)
-                {
-                    var count = Math.Min(left, template.MaxStack);
-                    Added(character, change, items.Create(templateId, count, ContainerType.Bag, (ushort)free.Dequeue()));
-                    left -= count;
-                }
+    /// <summary>
+    /// Xóa hẳn các item trong túi theo Id rồi thêm <paramref name="give"/> trong một thao tác (ghép trang bị).
+    /// Chỗ trống tính sau khi xóa. Tất cả hoặc không: lỗi thì ném <see cref="InvalidException"/> và không đổi gì.
+    /// </summary>
+    public InventoryChange Replace(
+        Character character,
+        IReadOnlyList<uint> removeIds,
+        IReadOnlyList<(ushort TemplateId, int Quantity)> give)
+    {
+        lock (character.Sync)
+        {
+            var removed = removeIds.Distinct().Select(id => Find(character, id)).ToList();
+            if (removed.Count != removeIds.Count || removed.Any(x => x.Container != ContainerType.Bag))
+            {
+                throw new InvalidException(TextKeys.InventoryInvalidQuantity);
             }
 
+            if (SlotsNeeded(character, give) > FreeSlots(character, ContainerType.Bag).Count() + removed.Count)
+            {
+                throw new InvalidException(TextKeys.InventoryBagFull);
+            }
+
+            var change = new InventoryChange();
+            foreach (var item in removed)
+            {
+                TakeQuantity(character, change, item, item.Quantity);
+            }
+
+            AddCore(character, change, give);
             return Finish(character, change);
         }
     }
@@ -262,12 +281,91 @@ public sealed class InventoryService(
         }
     }
 
+    /// <summary>
+    /// Trừ nguyên liệu trong túi rồi sửa một item (nâng cấp) trong một thao tác. Không đủ nguyên liệu thì
+    /// ném <see cref="InvalidException"/> và không đổi gì. Item đang mặc thì kết quả kèm chỉ số chiến đấu mới.
+    /// </summary>
+    public InventoryChange ConsumeAndModify(
+        Character character,
+        IReadOnlyList<(ushort TemplateId, int Quantity)> take,
+        uint itemId,
+        Action<Item> modify)
+    {
+        lock (character.Sync)
+        {
+            var item = Find(character, itemId);
+            if (take.Any(x => x.TemplateId == item.TemplateId))
+            {
+                throw new ArgumentException("Nguyên liệu không được cùng loại với item được sửa", nameof(take));
+            }
+
+            if (take.Any(x => x.Quantity < 0 || Count(character, x.TemplateId) < x.Quantity))
+            {
+                throw new InvalidException(TextKeys.InventoryInvalidQuantity);
+            }
+
+            var change = new InventoryChange();
+            foreach (var (templateId, quantity) in take.Where(x => x.Quantity > 0))
+            {
+                var left = quantity;
+                var stacks = character.Items
+                    .Where(x => x.Container == ContainerType.Bag && x.TemplateId == templateId)
+                    .OrderBy(x => x.Quantity)
+                    .ToList();
+                foreach (var stack in stacks)
+                {
+                    var taken = Math.Min(left, stack.Quantity);
+                    TakeQuantity(character, change, stack, taken);
+                    left -= taken;
+                    if (left == 0)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            modify(item);
+            Modified(character, change, item);
+            TrackEquipment(change, item.Container, item.Container);
+            return Finish(character, change);
+        }
+    }
+
     /// <summary>Chỉ số chiến đấu hiện tại (gốc + trang bị).</summary>
     public CharacterStats CombatStats(Character character)
     {
         lock (character.Sync)
         {
             return stats.Calculate(character);
+        }
+    }
+
+    /// <summary>Thêm vào túi, gọi sau khi đã kiểm tra đủ chỗ.</summary>
+    private void AddCore(Character character, InventoryChange change, IReadOnlyList<(ushort TemplateId, int Quantity)> rewards)
+    {
+        var free = new Queue<int>(FreeSlots(character, ContainerType.Bag));
+        foreach (var (templateId, quantity) in rewards)
+        {
+            var template = items.Templates.Get(templateId);
+            var left = quantity;
+            foreach (var stack in OpenStacks(character, template))
+            {
+                var moved = Math.Min(left, template.MaxStack - stack.Quantity);
+                stack.Quantity += moved;
+                Modified(character, change, stack);
+                left -= moved;
+                if (left == 0)
+                {
+                    break;
+                }
+            }
+
+            while (left > 0)
+            {
+                var count = Math.Min(left, template.MaxStack);
+                Added(character, change, items.Create(templateId, count, ContainerType.Bag, (ushort)free.Dequeue()));
+                left -= count;
+            }
         }
     }
 

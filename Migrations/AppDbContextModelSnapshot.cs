@@ -3,20 +3,17 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using SurvivalsJourneyServer.Data;
 
 #nullable disable
 
-namespace SurvivalsJourneyServer.Data.Migrations
+namespace SurvivalsJourneyServer.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261009114828_InitialCreate")]
-    partial class InitialCreate
+    partial class AppDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -32,6 +29,9 @@ namespace SurvivalsJourneyServer.Data.Migrations
                         .HasColumnType("int");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<byte>("Class")
+                        .HasColumnType("tinyint unsigned");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
@@ -135,8 +135,7 @@ namespace SurvivalsJourneyServer.Data.Migrations
 
                     b.HasIndex("OwnerId", "Container");
 
-                    b.HasIndex("OwnerId", "Container", "Slot")
-                        .IsUnique();
+                    b.HasIndex("OwnerId", "Container", "Slot");
 
                     b.ToTable("Items");
                 });

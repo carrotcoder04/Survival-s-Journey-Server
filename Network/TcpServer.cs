@@ -173,16 +173,42 @@ public sealed class TcpServer : BaseTcpServer
             client.Id, client.Connection.EndPoint, client.Platform, client.Language.Type, clients.Count);
     }
 
-    /// <summary>Gắn tài khoản vào phiên. false nếu tài khoản đang đăng nhập ở phiên khác.</summary>
+    /// <summary>
+    /// Gắn tài khoản vào phiên. false nếu tài khoản đang đăng nhập ở phiên khác còn kết nối.
+    /// Phiên cũ đã mất socket (đang chờ kết nối lại, ví dụ client vừa thoát hoặc tắt Editor) thì bị đóng
+    /// ngay để đăng nhập lại được, không phải chờ hết thời gian giữ phiên. Nhân vật của phiên cũ được lưu xong
+    /// trước khi phiên mới load (<see cref="WaitReleaseAsync"/>).
+    /// </summary>
     internal bool TryBindUser(Client client, int userId)
     {
-        if (users.GetOrAdd(userId, client) != client)
+        while (true)
         {
-            return false;
-        }
+            if (users.TryAdd(userId, client))
+            {
+                client.UserId = userId;
+                return true;
+            }
 
-        client.UserId = userId;
-        return true;
+            if (!users.TryGetValue(userId, out var existing))
+            {
+                continue;
+            }
+
+            if (existing == client)
+            {
+                client.UserId = userId;
+                return true;
+            }
+
+            // Giành token trước: nếu phiên cũ đang resume đúng lúc này thì nhường cho resume.
+            if (!existing.IsSuspended
+                || !sessions.TryRemove(new KeyValuePair<string, Client>(existing.SessionToken, existing)))
+            {
+                return false;
+            }
+
+            Close(existing, $"replaced by a new login of user {userId}");
+        }
     }
 
     /// <summary>Chờ phiên cũ của tài khoản lưu xong nhân vật (nếu vừa đóng).</summary>

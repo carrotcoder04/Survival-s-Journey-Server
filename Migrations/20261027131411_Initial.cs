@@ -4,10 +4,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace SurvivalsJourneyServer.Data.Migrations
+namespace SurvivalsJourneyServer.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class Initial : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -58,6 +58,7 @@ namespace SurvivalsJourneyServer.Data.Migrations
                     UserId = table.Column<int>(type: "int", nullable: false),
                     Name = table.Column<string>(type: "varchar(32)", maxLength: 32, nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
+                    Class = table.Column<byte>(type: "tinyint unsigned", nullable: false),
                     Level = table.Column<int>(type: "int", nullable: false),
                     Exp = table.Column<long>(type: "bigint", nullable: false),
                     Gold = table.Column<long>(type: "bigint", nullable: false),
@@ -180,8 +181,7 @@ namespace SurvivalsJourneyServer.Data.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Items_OwnerId_Container_Slot",
                 table: "Items",
-                columns: new[] { "OwnerId", "Container", "Slot" },
-                unique: true);
+                columns: new[] { "OwnerId", "Container", "Slot" });
 
             migrationBuilder.CreateIndex(
                 name: "IX_Items_TemplateId",

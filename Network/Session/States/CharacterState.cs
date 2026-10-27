@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using SurvivalsJourneyServer.Data.Models;
@@ -17,8 +18,15 @@ public sealed partial class CharacterState(Client client) : IClientState
 {
     private int busy;
     public ClientStateId State => ClientStateId.Character;
-    [GeneratedRegex(@"^[\p{L}\p{N}_]{3,16}$")]
+    private const int MinNameLength = 3;
+    private const int MaxNameLength = 20;
+
+    /// <summary>Chữ (kể cả có dấu như tiếng Việt), số và dấu _; các từ cách nhau đúng một dấu cách.</summary>
+    [GeneratedRegex(@"^[\p{L}\p{N}_]+(?: [\p{L}\p{N}_]+)*$")]
     private static partial Regex NamePattern();
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Whitespace();
 
     public void OnEnter()
     {
@@ -106,8 +114,9 @@ public sealed partial class CharacterState(Client client) : IClientState
         var result = new CreateCharacterResult();
         try
         {
-            var name = request?.Name.Trim() ?? string.Empty;
-            if (!NamePattern().IsMatch(name))
+            // Chuẩn hoá để "Lĩnh" gõ dạng dựng sẵn hay tổ hợp đều ra cùng một tên; nhiều dấu cách liền nhau gộp thành một.
+            var name = Whitespace().Replace((request?.Name ?? string.Empty).Normalize(NormalizationForm.FormC).Trim(), " ");
+            if (name.Length is < MinNameLength or > MaxNameLength || !NamePattern().IsMatch(name))
             {
                 throw new InvalidException(TextKeys.CharacterInvalidName);
             }

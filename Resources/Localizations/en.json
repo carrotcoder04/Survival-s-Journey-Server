@@ -13,7 +13,7 @@
     "auth.username_taken": "This username is already taken",
     "auth.already_online": "This account is logged in somewhere else",
     "auth.error": "Something went wrong, please try again later",
-    "character.invalid_name": "Character name must be 3-16 characters: letters, digits and _ only",
+    "character.invalid_name": "Character name must be 3-20 characters: letters (accents allowed), digits, _ and single spaces between words",
     "character.name_taken": "This character name is already taken",
     "character.already_exists": "This account already has a character",
     "character.none": "You don't have a character yet",

@@ -9,11 +9,11 @@ using SurvivalsJourneyServer.Data;
 
 #nullable disable
 
-namespace SurvivalsJourneyServer.Data.Migrations
+namespace SurvivalsJourneyServer.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261026150755_ItemSlotIndexNotUnique")]
-    partial class ItemSlotIndexNotUnique
+    [Migration("20261027131411_Initial")]
+    partial class Initial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -32,6 +32,9 @@ namespace SurvivalsJourneyServer.Data.Migrations
                         .HasColumnType("int");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<byte>("Class")
+                        .HasColumnType("tinyint unsigned");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");

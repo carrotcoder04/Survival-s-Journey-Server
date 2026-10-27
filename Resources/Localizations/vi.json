@@ -13,7 +13,7 @@
     "auth.username_taken": "Tên đăng nhập đã có người dùng",
     "auth.already_online": "Tài khoản đang đăng nhập ở nơi khác",
     "auth.error": "Có lỗi xảy ra, vui lòng thử lại sau",
-    "character.invalid_name": "Tên nhân vật phải dài 3-16 ký tự, chỉ gồm chữ, số và dấu _",
+    "character.invalid_name": "Tên nhân vật phải dài 3-20 ký tự, chỉ gồm chữ (có dấu), số, dấu _ và dấu cách giữa các từ",
     "character.name_taken": "Tên nhân vật đã có người dùng",
     "character.already_exists": "Tài khoản đã có nhân vật",
     "character.none": "Bạn chưa có nhân vật",

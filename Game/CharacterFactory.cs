@@ -3,8 +3,8 @@ using SurvivalsJourneyServer.Data.Models;
 namespace SurvivalsJourneyServer.Game;
 
 /// <summary>
-/// Tạo nhân vật mới với chỉ số khởi đầu theo hệ. Hệ Warrior giữ đúng giá trị của
-/// Gameplay.Stats.CharacterStatDefaults bên client; muốn chỉnh chỉ số ban đầu thì sửa ở đây.
+/// Tạo nhân vật mới với chỉ số khởi đầu theo hệ (Pháp sư, Xạ thủ, Đấu sĩ, Đỡ đòn).
+/// Muốn chỉnh chỉ số ban đầu thì sửa ở đây.
 /// </summary>
 public sealed class CharacterFactory
 {
@@ -37,7 +37,7 @@ public sealed class CharacterFactory
             CooldownReduction = 0.1f,
             SkillDamage = 1.3f,
         },
-        CharacterClass.Archer => new CharacterStats
+        CharacterClass.Marksman => new CharacterStats
         {
             MaxHealth = 85f,
             MaxMana = 100f,
@@ -50,17 +50,30 @@ public sealed class CharacterFactory
             CooldownReduction = 0f,
             SkillDamage = 1f,
         },
-        CharacterClass.Assassin => new CharacterStats
+        CharacterClass.Fighter => new CharacterStats
         {
-            MaxHealth = 75f,
-            MaxMana = 90f,
+            MaxHealth = 110f,
+            MaxMana = 80f,
             Attack = 13f,
-            Defense = 3f,
-            CritRate = 0.2f,
-            CritDamage = 1.8f,
-            AttackSpeed = 1.3f,
-            MoveSpeed = 1.8f,
-            CooldownReduction = 0.05f,
+            Defense = 5f,
+            CritRate = 0.1f,
+            CritDamage = 1.6f,
+            AttackSpeed = 1.2f,
+            MoveSpeed = 1.6f,
+            CooldownReduction = 0f,
+            SkillDamage = 1f,
+        },
+        CharacterClass.Tank => new CharacterStats
+        {
+            MaxHealth = 160f,
+            MaxMana = 80f,
+            Attack = 7f,
+            Defense = 10f,
+            CritRate = 0.05f,
+            CritDamage = 1.5f,
+            AttackSpeed = 0.9f,
+            MoveSpeed = 1.3f,
+            CooldownReduction = 0f,
             SkillDamage = 1f,
         },
         _ => new CharacterStats

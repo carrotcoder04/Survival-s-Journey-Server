@@ -42,6 +42,7 @@
     "upgrade.not_equipment": "Chỉ nâng cấp được trang bị trong túi hoặc đang mặc",
     "upgrade.max_level": "Trang bị đã đạt cấp tối đa",
     "upgrade.not_enough_materials": "Không đủ Đá cường hóa",
+    "warehouse.max_slots": "Kho đã đạt số ô tối đa",
     "room.no_server": "Hiện không có máy chủ trống, vui lòng thử lại sau",
     "room.allocate_failed": "Không mở được phòng, vui lòng thử lại",
     "room.not_found": "Không tìm thấy phòng",

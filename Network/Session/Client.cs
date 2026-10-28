@@ -90,6 +90,7 @@ public sealed class Client : ClientConnection
     /// </summary>
     public void AttachCharacter(Character character)
     {
+        Server.Warehouse.Normalize(character);
         Character = character;
         Server.Persistence.Track(character);
     }

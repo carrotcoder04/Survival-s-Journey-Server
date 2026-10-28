@@ -16,6 +16,7 @@ using SurvivalsJourneyServer.Game.Matches;
 using SurvivalsJourneyServer.Game.Shop;
 using SurvivalsJourneyServer.Game.Stats;
 using SurvivalsJourneyServer.Game.Upgrade;
+using SurvivalsJourneyServer.Game.Warehouse;
 using SurvivalsJourneyServer.Localizations;
 using SurvivalsJourneyServer.Network.Handshake;
 using SurvivalsJourneyServer.Network.Session;
@@ -50,6 +51,7 @@ public sealed class TcpServer : BaseTcpServer
     public ShopService Shop { get; }
     public FusionService Fusion { get; }
     public UpgradeService Upgrade { get; }
+    public WarehouseService Warehouse { get; }
 
     public TcpServer(
         IOptions<ServerOptions> serverOptions,
@@ -64,7 +66,8 @@ public sealed class TcpServer : BaseTcpServer
         MatchService matches,
         ShopService shop,
         FusionService fusion,
-        UpgradeService upgrade) : base(serverOptions.Value.TcpPort)
+        UpgradeService upgrade,
+        WarehouseService warehouse) : base(serverOptions.Value.TcpPort)
     {
         Options = serverOptions.Value;
         Db = db;
@@ -79,6 +82,7 @@ public sealed class TcpServer : BaseTcpServer
         Shop = shop;
         Fusion = fusion;
         Upgrade = upgrade;
+        Warehouse = warehouse;
     }
 
     /// <summary>Mọi phiên, kể cả phiên đang chờ kết nối lại (<see cref="Client.IsSuspended"/>).</summary>

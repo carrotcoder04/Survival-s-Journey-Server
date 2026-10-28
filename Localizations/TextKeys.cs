@@ -61,6 +61,8 @@ public static class TextKeys
     public const string UpgradeMaxLevel = "upgrade.max_level";
     public const string UpgradeNotEnoughMaterials = "upgrade.not_enough_materials";
 
+    public const string WarehouseMaxSlots = "warehouse.max_slots";
+
     public const string RoomNoServer = "room.no_server";
     public const string RoomAllocateFailed = "room.allocate_failed";
     public const string RoomNotFound = "room.not_found";

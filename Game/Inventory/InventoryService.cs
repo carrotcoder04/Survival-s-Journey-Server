@@ -27,7 +27,7 @@ public sealed class InventoryService(
         {
             var change = new InventoryChange();
             var item = FindStored(character, itemId);
-            EnsureStorageSlot(container, slot);
+            EnsureStorageSlot(character, container, slot);
             if (item.Container == container && item.Slot == slot)
             {
                 return Finish(character, change);
@@ -69,7 +69,7 @@ public sealed class InventoryService(
         {
             var change = new InventoryChange();
             var item = FindStored(character, itemId);
-            EnsureStorageSlot(container, slot);
+            EnsureStorageSlot(character, container, slot);
             if (quantity < 1 || quantity >= item.Quantity)
             {
                 throw new InvalidException(TextKeys.InventoryInvalidQuantity);
@@ -388,16 +388,22 @@ public sealed class InventoryService(
     private static Item? At(Character character, ContainerType container, ushort slot)
         => character.Items.FirstOrDefault(x => x.Container == container && x.Slot == slot);
 
-    private int Capacity(ContainerType container) => container switch
+    private int Capacity(Character character, ContainerType container) => container switch
     {
         ContainerType.Bag => options.CurrentValue.BagSize,
-        ContainerType.Warehouse => options.CurrentValue.WarehouseSize,
+        ContainerType.Warehouse => WarehouseSlots(character),
         _ => 0,
     };
 
-    private void EnsureStorageSlot(ContainerType container, ushort slot)
+    /// <summary>Số ô kho ban đầu (chưa mở rộng).</summary>
+    public int BaseWarehouseSlots => options.CurrentValue.WarehouseSize;
+
+    /// <summary>Số ô kho của nhân vật: phần đã mở rộng, không ít hơn số ô ban đầu.</summary>
+    public int WarehouseSlots(Character character) => Math.Max(options.CurrentValue.WarehouseSize, character.WarehouseSlots);
+
+    private void EnsureStorageSlot(Character character, ContainerType container, ushort slot)
     {
-        if (slot >= Capacity(container))
+        if (slot >= Capacity(character, container))
         {
             throw new InvalidException(TextKeys.InventoryInvalidSlot);
         }
@@ -406,7 +412,7 @@ public sealed class InventoryService(
     private IEnumerable<int> FreeSlots(Character character, ContainerType container)
     {
         var used = character.Items.Where(x => x.Container == container).Select(x => (int)x.Slot).ToHashSet();
-        return Enumerable.Range(0, Capacity(container)).Where(slot => !used.Contains(slot));
+        return Enumerable.Range(0, Capacity(character, container)).Where(slot => !used.Contains(slot));
     }
 
     /// <summary>Chồng có sẵn trong túi còn chỗ, chồng nhiều nhất trước để dồn cho gọn.</summary>

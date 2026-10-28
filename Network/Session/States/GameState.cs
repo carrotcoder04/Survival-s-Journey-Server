@@ -6,6 +6,7 @@ using SurvivalsJourneyServer.Game.Inventory;
 using SurvivalsJourneyServer.Game.Matches;
 using SurvivalsJourneyServer.Game.Shop;
 using SurvivalsJourneyServer.Game.Upgrade;
+using SurvivalsJourneyServer.Game.Warehouse;
 using SurvivalsJourneyServer.Localizations;
 using SurvivalsJourneyServer.Network.Messages;
 using Serilog;
@@ -36,6 +37,7 @@ public sealed class GameState(Client client, Character character) : IClientState
     private FusionService Fusion => Client.Server.Fusion;
 
     private UpgradeService Upgrade => Client.Server.Upgrade;
+    private WarehouseService Warehouse => Client.Server.Warehouse;
 
     private int roomBusy;
 
@@ -102,6 +104,17 @@ public sealed class GameState(Client client, Character character) : IClientState
                     result.Upgraded = change.Upgraded;
                     result.Level = change.Level;
                     return change.Inventory;
+                }, saveNow: true);
+                break;
+            case MessageTag.GetWarehouse:
+                Client.MemSend(MessageTag.GetWarehouse, ToInfo(Warehouse.Info(Character)));
+                break;
+            case MessageTag.ExpandWarehouse:
+                Respond<EmptyMessage, ExpandWarehouseResult>(message, (_, result) =>
+                {
+                    var (change, warehouse) = Warehouse.Expand(Character);
+                    result.Warehouse = ToInfo(warehouse);
+                    return change;
                 }, saveNow: true);
                 break;
             case MessageTag.ListRooms:
@@ -182,6 +195,14 @@ public sealed class GameState(Client client, Character character) : IClientState
             Log.Error(e, "Character {Id}: lưu ngay sau {Tag} thất bại", Character.Id, tag);
         }
     }
+
+    private static WarehouseInfo ToInfo(WarehouseState x) => new()
+    {
+        Slots = x.Slots,
+        MaxSlots = x.MaxSlots,
+        SlotsPerExpand = x.SlotsPerExpand,
+        NextExpandCost = x.NextExpandCost,
+    };
 
     private static UpgradeRulesInfo ToInfo(UpgradeOptions x) => new()
     {

@@ -42,6 +42,7 @@
     "upgrade.not_equipment": "Only equipment in your bag or equipped can be upgraded",
     "upgrade.max_level": "This item is at max level",
     "upgrade.not_enough_materials": "Not enough Enhancement Stones",
+    "warehouse.max_slots": "Your storage is already at max size",
     "room.no_server": "No free server right now, please try again later",
     "room.allocate_failed": "Could not open the room, please try again",
     "room.not_found": "Room not found",

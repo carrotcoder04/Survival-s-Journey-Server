@@ -50,7 +50,7 @@ public sealed class CharacterTracking
 {
     public PersistenceState State { get; } = new();
 
-    /// <summary>Cột "nóng" của bảng Character: Level, Exp, Gold, Gem.</summary>
+    /// <summary>Cột "nóng" của bảng Character: Level, Exp, Gold, Gem, WarehouseSlots.</summary>
     public TrackedRow<Character> Core { get; }
 
     /// <summary>Toàn bộ dòng CharacterStats.</summary>
@@ -70,7 +70,8 @@ public sealed class CharacterTracking
             nameof(Character.Level),
             nameof(Character.Exp),
             nameof(Character.Gold),
-            nameof(Character.Gem));
+            nameof(Character.Gem),
+            nameof(Character.WarehouseSlots));
 
         Stats = new TrackedRow<CharacterStats>(State, 
             () => character.Stats,

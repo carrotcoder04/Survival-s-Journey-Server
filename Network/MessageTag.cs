@@ -29,6 +29,10 @@ public enum MessageTag
     EquipItem = 64,
     UnequipItem = 65,
 
+    // GameState: kho đồ. Request và response dùng chung tag.
+    GetWarehouse = 66,
+    ExpandWarehouse = 67,
+
     // GameState: shop. Request và response dùng chung tag.
     GetShop = 90,
     BuyItem = 91,

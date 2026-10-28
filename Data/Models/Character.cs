@@ -21,4 +21,7 @@ public partial class Character
     public List<ShopPurchase> ShopPurchases { get; set; } = new();
     [MemoryPackIgnore]
     public DateTime CreatedAt { get; set; }
+
+    /// <summary>Số ô kho hiện có (đã tính phần mở rộng). Luôn ≥ số ô ban đầu sau khi nạp, xem WarehouseService.Normalize.</summary>
+    public int WarehouseSlots { get; set; }
 }

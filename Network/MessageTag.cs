@@ -56,4 +56,6 @@ public enum MessageTag
     MatchPlayers = 83,
     MatchStarted = 84,
     MatchClosed = 85,
+    /// <summary>Dedicated Server hỏi chỉ số chiến đấu của một nhân vật trong phòng. Request và response dùng chung tag.</summary>
+    GetCombatSnapshot = 86,
 }

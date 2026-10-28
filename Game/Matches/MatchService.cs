@@ -249,6 +249,15 @@ public sealed class MatchService(IOptions<MatchOptions> options)
         }
     }
 
+    /// <summary>Nhân vật có chỗ (đang trong phòng hoặc đã giữ chỗ) ở phòng <paramref name="matchId"/> của server này không.</summary>
+    public bool HasPlayer(GameServer server, string matchId, int characterId)
+    {
+        lock (sync)
+        {
+            return server.Match is { } match && match.Id == matchId && match.Players.ContainsKey(characterId);
+        }
+    }
+
     public void OnMatchPlayers(GameServer server, MatchPlayersMessage message)
     {
         lock (sync)

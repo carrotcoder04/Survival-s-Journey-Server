@@ -7,9 +7,12 @@ using SurvivalsJourneyServer.Data.Items;
 using SurvivalsJourneyServer.Data.Persistence;
 using SurvivalsJourneyServer.Game;
 using SurvivalsJourneyServer.Game.Currency;
+using SurvivalsJourneyServer.Game.Fusion;
 using SurvivalsJourneyServer.Game.Inventory;
 using SurvivalsJourneyServer.Game.Matches;
+using SurvivalsJourneyServer.Game.Shop;
 using SurvivalsJourneyServer.Game.Stats;
+using SurvivalsJourneyServer.Game.Upgrade;
 using SurvivalsJourneyServer.Hosting;
 using SurvivalsJourneyServer.Localizations;
 using SurvivalsJourneyServer.Network;
@@ -54,13 +57,20 @@ public static class Program
             builder.Services.Configure<PersistenceOptions>(builder.Configuration.GetSection(PersistenceOptions.SectionName));
             builder.Services.Configure<InventoryOptions>(builder.Configuration.GetSection(InventoryOptions.SectionName));
             builder.Services.Configure<MatchOptions>(builder.Configuration.GetSection(MatchOptions.SectionName));
+            builder.Services.Configure<GameDataOptions>(builder.Configuration.GetSection(GameDataOptions.SectionName));
+            builder.Services.Configure<ShopOptions>(builder.Configuration.GetSection(ShopOptions.SectionName));
+            builder.Services.Configure<FusionOptions>(builder.Configuration.GetSection(FusionOptions.SectionName));
+            builder.Services.Configure<UpgradeOptions>(builder.Configuration.GetSection(UpgradeOptions.SectionName));
 
             builder.Services.AddDatabase(builder.Configuration);
             builder.Services.AddSingleton<LanguageManager>();
             builder.Services.AddSingleton<PersistenceService>();
 
             // Nạp lúc khởi động, theo thứ tự đăng ký. Thêm cache hoặc bộ sinh Id mới: thêm một dòng ở đây.
+            // ItemTemplateImporter ghi GameData/items.json vào DB trước khi cache nạp; ShopCatalog cần cache để kiểm tra.
+            builder.Services.AddStartupLoader<ItemTemplateImporter>();
             builder.Services.AddStartupLoader<ItemTemplateCache>();
+            builder.Services.AddStartupLoader<ShopCatalog>();
             builder.Services.AddStartupLoader<ItemIdSequence>();
             builder.Services.AddSingleton<ItemFactory>();
 
@@ -68,6 +78,9 @@ public static class Program
             builder.Services.AddSingleton<CombatStatsCalculator>();
             builder.Services.AddSingleton<InventoryService>();
             builder.Services.AddSingleton<CurrencyService>();
+            builder.Services.AddSingleton<ShopService>();
+            builder.Services.AddSingleton<FusionService>();
+            builder.Services.AddSingleton<UpgradeService>();
             builder.Services.AddSingleton<MatchService>();
             builder.Services.AddSingleton<TcpServer>();
 

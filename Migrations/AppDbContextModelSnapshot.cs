@@ -39,6 +39,9 @@ namespace SurvivalsJourneyServer.Migrations
                     b.Property<long>("Exp")
                         .HasColumnType("bigint");
 
+                    b.Property<long>("Gem")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("Gold")
                         .HasColumnType("bigint");
 
@@ -148,6 +151,9 @@ namespace SurvivalsJourneyServer.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<ushort>("Id"));
 
+                    b.Property<byte>("AllowedClasses")
+                        .HasColumnType("tinyint unsigned");
+
                     b.Property<string>("BaseData")
                         .HasColumnType("json");
 
@@ -157,6 +163,15 @@ namespace SurvivalsJourneyServer.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("longtext");
+
+                    b.Property<byte>("Rarity")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.Property<int>("RequiredLevel")
+                        .HasColumnType("int");
+
+                    b.Property<long>("SellPrice")
+                        .HasColumnType("bigint");
 
                     b.Property<byte>("Type")
                         .HasColumnType("tinyint unsigned");
@@ -187,6 +202,25 @@ namespace SurvivalsJourneyServer.Migrations
                         .IsUnique();
 
                     b.ToTable("LocalAccounts");
+                });
+
+            modelBuilder.Entity("SurvivalsJourneyServer.Data.Models.ShopPurchase", b =>
+                {
+                    b.Property<int>("CharacterId")
+                        .HasColumnType("int");
+
+                    b.Property<ushort>("EntryId")
+                        .HasColumnType("smallint unsigned");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Period")
+                        .HasColumnType("int");
+
+                    b.HasKey("CharacterId", "EntryId");
+
+                    b.ToTable("ShopPurchases");
                 });
 
             modelBuilder.Entity("SurvivalsJourneyServer.Data.Models.User", b =>
@@ -252,9 +286,20 @@ namespace SurvivalsJourneyServer.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("SurvivalsJourneyServer.Data.Models.ShopPurchase", b =>
+                {
+                    b.HasOne("SurvivalsJourneyServer.Data.Models.Character", null)
+                        .WithMany("ShopPurchases")
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SurvivalsJourneyServer.Data.Models.Character", b =>
                 {
                     b.Navigation("Items");
+
+                    b.Navigation("ShopPurchases");
 
                     b.Navigation("Stats")
                         .IsRequired();

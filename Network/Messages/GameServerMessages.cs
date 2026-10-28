@@ -1,4 +1,5 @@
 using MemoryPack;
+using SurvivalsJourneyServer.Game.Stats;
 
 namespace SurvivalsJourneyServer.Network.Messages;
 
@@ -55,4 +56,24 @@ public partial class MatchPlayersMessage
 public partial class MatchEventMessage
 {
     public string MatchId { get; set; } = string.Empty;
+}
+
+/// <summary>Dedicated Server hỏi chỉ số chiến đấu của nhân vật đang ở trong phòng (MessageTag.GetCombatSnapshot).</summary>
+[MemoryPackable]
+public partial class CombatSnapshotRequest
+{
+    public string MatchId { get; set; } = string.Empty;
+    public int CharacterId { get; set; }
+}
+
+/// <summary>
+/// Trả lời MessageTag.GetCombatSnapshot. Success = false (Snapshot null) khi phòng không khớp, nhân vật không
+/// thuộc phòng hoặc không tìm thấy; Dedicated Server khi đó dùng chỉ số mặc định.
+/// </summary>
+[MemoryPackable]
+public partial class CombatSnapshotResult : Result
+{
+    public string MatchId { get; set; } = string.Empty;
+    public int CharacterId { get; set; }
+    public CharacterCombatSnapshot? Snapshot { get; set; }
 }

@@ -98,6 +98,7 @@ public sealed partial class CharacterState(Client client) : IClientState
             .AsSplitQuery()
             .Include(c => c.Stats)
             .Include(c => c.Items)
+            .Include(c => c.ShopPurchases)
             .FirstOrDefaultAsync(c => c.UserId == userId);
         if (character == null)
         {

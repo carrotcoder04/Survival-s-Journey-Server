@@ -36,6 +36,7 @@ public partial class Character : IPersistentEntity
         copy.tracking = null;
         copy.Stats = null!;
         copy.Items = [];
+        copy.ShopPurchases = [];
         return copy;
     }
 }
@@ -49,7 +50,7 @@ public sealed class CharacterTracking
 {
     public PersistenceState State { get; } = new();
 
-    /// <summary>Cột "nóng" của bảng Character: Level, Exp, Gold.</summary>
+    /// <summary>Cột "nóng" của bảng Character: Level, Exp, Gold, Gem.</summary>
     public TrackedRow<Character> Core { get; }
 
     /// <summary>Toàn bộ dòng CharacterStats.</summary>
@@ -58,6 +59,9 @@ public sealed class CharacterTracking
     /// <summary>Item trong túi, kho và đang mặc. Item.Id phải được gán trước khi Add.</summary>
     public TrackedCollection<uint, Item> Items { get; }
 
+    /// <summary>Số lần đã mua các món có giới hạn trong shop, khóa là Id của món.</summary>
+    public TrackedCollection<ushort, ShopPurchase> ShopPurchases { get; }
+
     internal CharacterTracking(Character character)
     {
         Core = new TrackedRow<Character>(State, 
@@ -65,7 +69,8 @@ public sealed class CharacterTracking
             x => x.CloneCore(),
             nameof(Character.Level),
             nameof(Character.Exp),
-            nameof(Character.Gold));
+            nameof(Character.Gold),
+            nameof(Character.Gem));
 
         Stats = new TrackedRow<CharacterStats>(State, 
             () => character.Stats,
@@ -76,5 +81,11 @@ public sealed class CharacterTracking
             x => x.Id,
             x => x.CloneForSave(character.Id),
             onAdd: x => x.OwnerId = character.Id);
+
+        ShopPurchases = new TrackedCollection<ushort, ShopPurchase>(State,
+            () => character.ShopPurchases,
+            x => x.EntryId,
+            x => x.CloneForSave(character.Id),
+            onAdd: x => x.CharacterId = character.Id);
     }
 }

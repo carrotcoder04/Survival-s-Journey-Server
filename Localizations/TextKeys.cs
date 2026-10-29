@@ -27,6 +27,8 @@ public static class TextKeys
     public const string CharacterCreated = "character.created";
     public const string CharacterInvalidClass = "character.invalid_class";
 
+    public const string AdminForbidden = "admin.forbidden";
+
     public const string InventoryItemNotFound = "inventory.item_not_found";
     public const string InventoryInvalidSlot = "inventory.invalid_slot";
     public const string InventoryInvalidQuantity = "inventory.invalid_quantity";

@@ -6,6 +6,7 @@ using SurvivalsJourneyServer.Data.Ids;
 using SurvivalsJourneyServer.Data.Items;
 using SurvivalsJourneyServer.Data.Persistence;
 using SurvivalsJourneyServer.Game;
+using SurvivalsJourneyServer.Game.Admin;
 using SurvivalsJourneyServer.Game.Currency;
 using SurvivalsJourneyServer.Game.Fusion;
 using SurvivalsJourneyServer.Game.Inventory;
@@ -63,6 +64,7 @@ public static class Program
             builder.Services.Configure<FusionOptions>(builder.Configuration.GetSection(FusionOptions.SectionName));
             builder.Services.Configure<UpgradeOptions>(builder.Configuration.GetSection(UpgradeOptions.SectionName));
             builder.Services.Configure<WarehouseOptions>(builder.Configuration.GetSection(WarehouseOptions.SectionName));
+            builder.Services.Configure<AdminOptions>(builder.Configuration.GetSection(AdminOptions.SectionName));
 
             builder.Services.AddDatabase(builder.Configuration);
             builder.Services.AddSingleton<LanguageManager>();
@@ -84,6 +86,7 @@ public static class Program
             builder.Services.AddSingleton<FusionService>();
             builder.Services.AddSingleton<UpgradeService>();
             builder.Services.AddSingleton<WarehouseService>();
+            builder.Services.AddSingleton<AdminService>();
             builder.Services.AddSingleton<MatchService>();
             builder.Services.AddSingleton<TcpServer>();
 

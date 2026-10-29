@@ -19,6 +19,7 @@
     "character.none": "You don't have a character yet",
     "character.created": "Character created",
     "character.invalid_class": "Invalid character class",
+    "admin.forbidden": "You are not an admin",
     "inventory.item_not_found": "Item not found",
     "inventory.invalid_slot": "Invalid slot",
     "inventory.invalid_quantity": "Invalid quantity",

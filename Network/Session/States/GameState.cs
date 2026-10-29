@@ -1,6 +1,7 @@
 using SurvivalsJourneyServer.Configuration;
 using SurvivalsJourneyServer.Data.Models;
 using SurvivalsJourneyServer.Exceptions;
+using SurvivalsJourneyServer.Game.Admin;
 using SurvivalsJourneyServer.Game.Fusion;
 using SurvivalsJourneyServer.Game.Inventory;
 using SurvivalsJourneyServer.Game.Matches;
@@ -38,6 +39,7 @@ public sealed class GameState(Client client, Character character) : IClientState
 
     private UpgradeService Upgrade => Client.Server.Upgrade;
     private WarehouseService Warehouse => Client.Server.Warehouse;
+    private AdminService Admin => Client.Server.Admin;
 
     private int roomBusy;
 
@@ -117,6 +119,12 @@ public sealed class GameState(Client client, Character character) : IClientState
                     return change;
                 }, saveNow: true);
                 break;
+            case MessageTag.GetAdminInfo:
+                Client.MemSend(MessageTag.GetAdminInfo, new AdminInfo { IsAdmin = Admin.IsAdmin(Client.UserId) });
+                break;
+            case MessageTag.Cheat:
+                Respond<CheatRequest>(message, Cheat, saveNow: true);
+                break;
             case MessageTag.ListRooms:
                 Client.MemSend(MessageTag.ListRooms, new RoomListResult { Rooms = Matches.ListRooms() });
                 break;
@@ -134,9 +142,27 @@ public sealed class GameState(Client client, Character character) : IClientState
     }
 
     /// <summary>Đọc request, chạy một thao tác túi đồ và trả kết quả về cùng tag với request.</summary>
-    private void Respond<TRequest>(Message<MessageTag> message, Func<TRequest, InventoryChange> action)
+    private void Respond<TRequest>(Message<MessageTag> message, Func<TRequest, InventoryChange> action, bool saveNow = false)
         where TRequest : class
-        => Respond<TRequest, InventoryResult>(message, (x, _) => action(x));
+        => Respond<TRequest, InventoryResult>(message, (x, _) => action(x), saveNow);
+
+    /// <summary>Quyền admin kiểm tra ở server cho từng lệnh, client ẩn/hiện menu chỉ để hiển thị.</summary>
+    private InventoryChange Cheat(CheatRequest request)
+    {
+        if (!Admin.IsAdmin(Client.UserId))
+        {
+            Log.Warning("User {UserId} (character {Id}) gửi lệnh cheat khi không phải admin", Client.UserId, Character.Id);
+            throw new InvalidException(TextKeys.AdminForbidden);
+        }
+
+        var userId = Client.UserId!.Value;
+        return request.Type switch
+        {
+            CheatType.Item => Admin.GiveItem(Character, userId, request.TemplateId, (int)Math.Clamp(request.Amount, 0, int.MaxValue)),
+            CheatType.Currency => Admin.ChangeCurrency(Character, userId, request.Currency, request.Amount),
+            _ => throw new InvalidException(TextKeys.InventoryInvalidQuantity),
+        };
+    }
 
     /// <summary>
     /// Đọc request, chạy thao tác (có thể ghi thêm vào kết quả) rồi trả về cùng tag với request.

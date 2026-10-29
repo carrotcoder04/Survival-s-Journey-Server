@@ -46,6 +46,12 @@ public enum MessageTag
     GetUpgradeRules = 110,
     UpgradeItem = 111,
 
+    // GameState: lệnh cheat cho admin (AdminOptions). Request và response dùng chung tag.
+    /// <summary>Request EmptyMessage, response AdminInfo.</summary>
+    GetAdminInfo = 120,
+    /// <summary>Request CheatRequest, response InventoryResult.</summary>
+    Cheat = 121,
+
     // GameState: phòng chơi (Game Session Manager). Request và response dùng chung tag.
     ListRooms = 70,
     CreateRoom = 71,

@@ -90,6 +90,7 @@ public static class Program
             // Chạy theo thứ tự đăng ký: DB lỗi thì TCP server không mở cổng.
             builder.Services.AddHostedService<DatabaseStartupService>();
             builder.Services.AddHostedService<DataStartupService>();
+            builder.Services.AddHostedService<GameDataReloader>();
             // Đăng ký trước TCP: khi tắt, TCP dừng trước rồi mới flush lần cuối.
             builder.Services.AddHostedService<PersistenceHostedService>();
             builder.Services.AddHostedService<TcpHostedService>();

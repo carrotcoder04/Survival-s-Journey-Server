@@ -26,6 +26,8 @@ public sealed class CombatStatsCalculator(IOptionsMonitor<UpgradeOptions> upgrad
         // Các chỉ số dạng tỉ lệ 0..1, xem CharacterStats.
         stats.CritRate = Math.Clamp(stats.CritRate, 0f, 1f);
         stats.CooldownReduction = Math.Clamp(stats.CooldownReduction, 0f, 1f);
+        stats.LifeSteal = Math.Clamp(stats.LifeSteal, 0f, 1f);
+        stats.DodgeRate = Math.Clamp(stats.DodgeRate, 0f, 1f);
         return stats;
     }
 
@@ -67,5 +69,9 @@ public sealed class CombatStatsCalculator(IOptionsMonitor<UpgradeOptions> upgrad
         stats.MoveSpeed += (bonus.MoveSpeed ?? 0f) * multiplier;
         stats.CooldownReduction += (bonus.CooldownReduction ?? 0f) * multiplier;
         stats.SkillDamage += (bonus.SkillDamage ?? 0f) * multiplier;
+        stats.HealthRegen += (bonus.HealthRegen ?? 0f) * multiplier;
+        stats.ManaRegen += (bonus.ManaRegen ?? 0f) * multiplier;
+        stats.LifeSteal += (bonus.LifeSteal ?? 0f) * multiplier;
+        stats.DodgeRate += (bonus.DodgeRate ?? 0f) * multiplier;
     }
 }

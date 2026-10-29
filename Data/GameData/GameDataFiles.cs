@@ -69,6 +69,10 @@ public sealed class StatRow
     public float MoveSpeed { get; set; }
     public float CooldownReduction { get; set; }
     public float SkillDamage { get; set; }
+    public float HealthRegen { get; set; }
+    public float ManaRegen { get; set; }
+    public float LifeSteal { get; set; }
+    public float DodgeRate { get; set; }
 
     public ItemBaseData? ToBaseData()
     {
@@ -84,9 +88,14 @@ public sealed class StatRow
             MoveSpeed = OrNull(MoveSpeed),
             CooldownReduction = OrNull(CooldownReduction),
             SkillDamage = OrNull(SkillDamage),
+            HealthRegen = OrNull(HealthRegen),
+            ManaRegen = OrNull(ManaRegen),
+            LifeSteal = OrNull(LifeSteal),
+            DodgeRate = OrNull(DodgeRate),
         };
         return data is { MaxHealth: null, MaxMana: null, Attack: null, Defense: null, CritRate: null, CritDamage: null,
-            AttackSpeed: null, MoveSpeed: null, CooldownReduction: null, SkillDamage: null }
+            AttackSpeed: null, MoveSpeed: null, CooldownReduction: null, SkillDamage: null, HealthRegen: null,
+            ManaRegen: null, LifeSteal: null, DodgeRate: null }
             ? null
             : data;
     }

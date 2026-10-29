@@ -39,6 +39,22 @@ public partial class ItemAttrs
     internal ItemAttrs Clone() => (ItemAttrs)MemberwiseClone();
 }
 
+public partial class ItemTemplate
+{
+    /// <summary>Nạp lại dữ liệu tĩnh tại chỗ, giữ nguyên object mà các Item đang trỏ tới.</summary>
+    internal void CopyDataFrom(ItemTemplate other)
+    {
+        Name = other.Name;
+        Type = other.Type;
+        MaxStack = other.MaxStack;
+        Rarity = other.Rarity;
+        RequiredLevel = other.RequiredLevel;
+        AllowedClasses = other.AllowedClasses;
+        SellPrice = other.SellPrice;
+        BaseData = other.BaseData;
+    }
+}
+
 public partial class ShopPurchase
 {
     internal ShopPurchase CloneForSave(int characterId)

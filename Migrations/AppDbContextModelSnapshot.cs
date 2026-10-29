@@ -93,6 +93,18 @@ namespace SurvivalsJourneyServer.Migrations
                     b.Property<float>("Defense")
                         .HasColumnType("float");
 
+                    b.Property<float>("DodgeRate")
+                        .HasColumnType("float");
+
+                    b.Property<float>("HealthRegen")
+                        .HasColumnType("float");
+
+                    b.Property<float>("LifeSteal")
+                        .HasColumnType("float");
+
+                    b.Property<float>("ManaRegen")
+                        .HasColumnType("float");
+
                     b.Property<float>("MaxHealth")
                         .HasColumnType("float");
 

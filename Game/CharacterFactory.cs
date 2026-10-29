@@ -36,6 +36,8 @@ public sealed class CharacterFactory
             MoveSpeed = 1.4f,
             CooldownReduction = 0.1f,
             SkillDamage = 1.3f,
+            HealthRegen = 0f,
+            ManaRegen = 5f,
         },
         CharacterClass.Marksman => new CharacterStats
         {
@@ -49,6 +51,8 @@ public sealed class CharacterFactory
             MoveSpeed = 1.6f,
             CooldownReduction = 0f,
             SkillDamage = 1f,
+            HealthRegen = 0f,
+            ManaRegen = 4f,
         },
         CharacterClass.Fighter => new CharacterStats
         {
@@ -62,6 +66,8 @@ public sealed class CharacterFactory
             MoveSpeed = 1.6f,
             CooldownReduction = 0f,
             SkillDamage = 1f,
+            HealthRegen = 0.5f,
+            ManaRegen = 4f,
         },
         CharacterClass.Tank => new CharacterStats
         {
@@ -75,6 +81,8 @@ public sealed class CharacterFactory
             MoveSpeed = 1.3f,
             CooldownReduction = 0f,
             SkillDamage = 1f,
+            HealthRegen = 1f,
+            ManaRegen = 3f,
         },
         _ => new CharacterStats
         {
@@ -88,6 +96,8 @@ public sealed class CharacterFactory
             MoveSpeed = 1.5f,
             CooldownReduction = 0f,
             SkillDamage = 1f,
+            HealthRegen = 0f,
+            ManaRegen = 4f,
         },
     };
 }

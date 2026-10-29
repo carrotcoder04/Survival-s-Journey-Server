@@ -87,6 +87,94 @@
       "price": 50,
       "limit": 1,
       "limitPeriod": 2
+    },
+    {
+      "id": 12,
+      "templateId": 44,
+      "currency": 0,
+      "price": 60,
+      "limit": 0,
+      "limitPeriod": 0
+    },
+    {
+      "id": 13,
+      "templateId": 45,
+      "currency": 0,
+      "price": 60,
+      "limit": 0,
+      "limitPeriod": 0
+    },
+    {
+      "id": 14,
+      "templateId": 46,
+      "currency": 0,
+      "price": 90,
+      "limit": 0,
+      "limitPeriod": 0
+    },
+    {
+      "id": 15,
+      "templateId": 25,
+      "currency": 0,
+      "price": 180,
+      "limit": 0,
+      "limitPeriod": 0
+    },
+    {
+      "id": 16,
+      "templateId": 26,
+      "currency": 0,
+      "price": 180,
+      "limit": 0,
+      "limitPeriod": 0
+    },
+    {
+      "id": 17,
+      "templateId": 35,
+      "currency": 0,
+      "price": 250,
+      "limit": 0,
+      "limitPeriod": 0
+    },
+    {
+      "id": 18,
+      "templateId": 36,
+      "currency": 0,
+      "price": 250,
+      "limit": 0,
+      "limitPeriod": 0
+    },
+    {
+      "id": 19,
+      "templateId": 37,
+      "currency": 0,
+      "price": 900,
+      "limit": 0,
+      "limitPeriod": 0
+    },
+    {
+      "id": 20,
+      "templateId": 38,
+      "currency": 0,
+      "price": 900,
+      "limit": 0,
+      "limitPeriod": 0
+    },
+    {
+      "id": 21,
+      "templateId": 31,
+      "currency": 1,
+      "price": 80,
+      "limit": 1,
+      "limitPeriod": 2
+    },
+    {
+      "id": 22,
+      "templateId": 39,
+      "currency": 1,
+      "price": 80,
+      "limit": 1,
+      "limitPeriod": 2
     }
   ]
 }

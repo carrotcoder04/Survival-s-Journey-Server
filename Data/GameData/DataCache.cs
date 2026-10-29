@@ -38,13 +38,22 @@ public abstract class DataCache<TKey, TValue> : IStartupLoader
     public async Task LoadAsync(AppDbContext db, CancellationToken cancellationToken)
     {
         var rows = await Query(db).AsNoTracking().ToListAsync(cancellationToken);
-        var loaded = rows.ToFrozenDictionary(KeyOf);
+        var current = Volatile.Read(ref items);
+        var loaded = rows
+            .Select(x => current.TryGetValue(KeyOf(x), out var old) ? Merge(old, x) : x)
+            .ToFrozenDictionary(KeyOf);
         Validate(loaded);
         Volatile.Write(ref items, loaded);
         Log.Information("{Name}: đã nạp {Count} dòng", Name, loaded.Count);
     }
 
     protected abstract TKey KeyOf(TValue value);
+
+    /// <summary>
+    /// Khi nạp lại, dòng đã có trong cache đi qua đây. Mặc định dùng object mới; đổi khi nơi khác đang giữ
+    /// tham chiếu tới object cũ và cần thấy dữ liệu mới (xem <see cref="ItemTemplateCache"/>).
+    /// </summary>
+    protected virtual TValue Merge(TValue current, TValue loaded) => loaded;
 
     /// <summary>Đổi khi cần lọc hoặc Include bảng con.</summary>
     protected virtual IQueryable<TValue> Query(AppDbContext db) => db.Set<TValue>();

@@ -23,4 +23,10 @@ public sealed class MatchOptions
 
     /// <summary>Phòng không còn ai quá chừng này giây thì Dedicated Server tự đóng.</summary>
     public int EmptyRoomTimeoutSeconds { get; set; } = 120;
+
+    /// <summary>Vàng tối đa một nhân vật nhận được sau một trận; báo cáo vượt mức thì bị cắt bớt.</summary>
+    public long MaxRewardGold { get; set; } = 1_000_000;
+
+    /// <summary>Tổng số item tối đa một nhân vật nhận được sau một trận.</summary>
+    public int MaxRewardItems { get; set; } = 500;
 }

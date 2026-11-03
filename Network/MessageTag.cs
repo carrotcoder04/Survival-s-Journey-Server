@@ -46,6 +46,10 @@ public enum MessageTag
     GetUpgradeRules = 110,
     UpgradeItem = 111,
 
+    // GameState: mở rương. Request và response dùng chung tag.
+    /// <summary>Request OpenGiftBoxRequest, response OpenGiftBoxResult.</summary>
+    OpenGiftBox = 130,
+
     // GameState: lệnh cheat cho admin (AdminOptions). Request và response dùng chung tag.
     /// <summary>Request EmptyMessage, response AdminInfo.</summary>
     GetAdminInfo = 120,
@@ -57,6 +61,8 @@ public enum MessageTag
     CreateRoom = 71,
     JoinRoom = 72,
     QuickMatch = 73,
+    /// <summary>Backend gửi xuống người chơi khi trận kết thúc và phần thưởng đã vào túi (MatchRewardResult).</summary>
+    MatchReward = 74,
 
     // Dedicated Server. ServerLogin gửi từ AuthState, các tag còn lại thuộc GameServerState.
     ServerLogin = 80,
@@ -68,4 +74,6 @@ public enum MessageTag
     MatchClosed = 85,
     /// <summary>Dedicated Server hỏi chỉ số chiến đấu của một nhân vật trong phòng. Request và response dùng chung tag.</summary>
     GetCombatSnapshot = 86,
+    /// <summary>Dedicated Server báo kết quả và phần thưởng cuối trận (thắng hay thua), gửi trước MatchClosed. Không trả lời.</summary>
+    MatchResult = 87,
 }

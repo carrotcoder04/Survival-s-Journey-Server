@@ -40,6 +40,7 @@
     "fusion.invalid_count": "Exactly {0} items are needed to fuse",
     "fusion.max_rarity": "This rarity cannot be fused any higher",
     "fusion.no_result": "No higher-rarity equipment of this type yet",
+    "giftbox.cannot_open": "This item cannot be opened",
     "upgrade.not_equipment": "Only equipment in your bag or equipped can be upgraded",
     "upgrade.max_level": "This item is at max level",
     "upgrade.not_enough_materials": "Not enough Enhancement Stones",

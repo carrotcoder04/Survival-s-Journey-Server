@@ -271,6 +271,10 @@ public sealed class MatchService(IOptions<MatchOptions> options)
             foreach (var player in match.Players.Values)
             {
                 player.Connected = inRoom.Contains(player.CharacterId);
+                if (player.Connected && match.Status == MatchStatus.Playing)
+                {
+                    match.Participants.Add(player.CharacterId);
+                }
             }
 
             if (match.Players.ContainsKey(message.LeaderId))
@@ -289,8 +293,29 @@ public sealed class MatchService(IOptions<MatchOptions> options)
             if (server.Match is { } match && match.Id == message.MatchId && match.Status == MatchStatus.Open)
             {
                 match.Status = MatchStatus.Playing;
+                match.Participants.UnionWith(match.Players.Values.Where(p => p.Connected).Select(p => p.CharacterId));
                 Log.Information("Match {Code} started with {Count} players", match.Code, match.Players.Values.Count(p => p.Connected));
             }
+        }
+    }
+
+    /// <summary>
+    /// Nhận báo cáo phần thưởng cuối trận của phòng đang chạy trên <paramref name="server"/>: chỉ một lần mỗi phòng,
+    /// chỉ khi trận đã bắt đầu. Trả về những nhân vật trong báo cáo đã thực sự chơi trong phòng (không trùng);
+    /// rỗng nếu báo cáo bị từ chối.
+    /// </summary>
+    public int[] ClaimRewards(GameServer server, string matchId, IEnumerable<int> characterIds)
+    {
+        lock (sync)
+        {
+            if (server.Match is not { } match || match.Id != matchId || match.Rewarded
+                || match.Status is not (MatchStatus.Playing or MatchStatus.Closed) || match.Participants.Count == 0)
+            {
+                return [];
+            }
+
+            match.Rewarded = true;
+            return characterIds.Where(match.Participants.Contains).Distinct().ToArray();
         }
     }
 

@@ -11,6 +11,7 @@ using SurvivalsJourneyServer.Data.Persistence;
 using SurvivalsJourneyServer.Game;
 using SurvivalsJourneyServer.Game.Currency;
 using SurvivalsJourneyServer.Game.Fusion;
+using SurvivalsJourneyServer.Game.GiftBox;
 using SurvivalsJourneyServer.Game.Inventory;
 using SurvivalsJourneyServer.Game.Matches;
 using SurvivalsJourneyServer.Game.Shop;
@@ -49,11 +50,13 @@ public sealed class TcpServer : BaseTcpServer
     public CurrencyService Currency { get; }
     public CombatStatsCalculator CombatStats { get; }
     public MatchService Matches { get; }
+    public MatchRewardService MatchRewards { get; }
     public ShopService Shop { get; }
     public FusionService Fusion { get; }
     public UpgradeService Upgrade { get; }
     public WarehouseService Warehouse { get; }
     public AdminService Admin { get; }
+    public GiftBoxService GiftBoxes { get; }
 
     public TcpServer(
         IOptions<ServerOptions> serverOptions,
@@ -66,11 +69,13 @@ public sealed class TcpServer : BaseTcpServer
         CurrencyService currency,
         CombatStatsCalculator combatStats,
         MatchService matches,
+        MatchRewardService matchRewards,
         ShopService shop,
         FusionService fusion,
         UpgradeService upgrade,
         WarehouseService warehouse,
-        AdminService admin) : base(serverOptions.Value.TcpPort)
+        AdminService admin,
+        GiftBoxService giftBoxes) : base(serverOptions.Value.TcpPort)
     {
         Options = serverOptions.Value;
         Db = db;
@@ -82,11 +87,13 @@ public sealed class TcpServer : BaseTcpServer
         Currency = currency;
         CombatStats = combatStats;
         Matches = matches;
+        MatchRewards = matchRewards;
         Shop = shop;
         Fusion = fusion;
         Upgrade = upgrade;
         Warehouse = warehouse;
         Admin = admin;
+        GiftBoxes = giftBoxes;
     }
 
     /// <summary>Mọi phiên, kể cả phiên đang chờ kết nối lại (<see cref="Client.IsSuspended"/>).</summary>
@@ -234,6 +241,39 @@ public sealed class TcpServer : BaseTcpServer
     /// <summary>Chờ phiên cũ của tài khoản lưu xong nhân vật (nếu vừa đóng).</summary>
     internal Task WaitReleaseAsync(int userId)
         => releases.TryGetValue(userId, out var release) ? release : Task.CompletedTask;
+
+    /// <summary>
+    /// Chạy <paramref name="work"/> (sửa nhân vật offline trong DB) sau lần lưu cuối của tài khoản; phiên đăng nhập
+    /// load nhân vật trong lúc đó chờ nó xong (<see cref="WaitReleaseAsync"/>), nên không đọc phải dữ liệu cũ.
+    /// </summary>
+    internal Task RunForUserAsync(int userId, Func<Task> work)
+    {
+        Task task;
+        lock (releases)
+        {
+            task = RunAfterAsync(WaitReleaseAsync(userId), work);
+            releases[userId] = task;
+        }
+
+        _ = task.ContinueWith(
+            _ => releases.TryRemove(new KeyValuePair<int, Task>(userId, task)),
+            TaskScheduler.Default);
+        return task;
+
+        static async Task RunAfterAsync(Task previous, Func<Task> work)
+        {
+            try
+            {
+                await previous;
+            }
+            catch
+            {
+                // Lần lưu trước lỗi đã tự ghi log; vẫn chạy tiếp.
+            }
+
+            await work();
+        }
+    }
 
     internal void Remove(HandshakeClient handshake)
     {

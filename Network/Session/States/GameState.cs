@@ -119,6 +119,19 @@ public sealed class GameState(Client client, Character character) : IClientState
                     return change;
                 }, saveNow: true);
                 break;
+            case MessageTag.OpenGiftBox:
+                Respond<OpenGiftBoxRequest, OpenGiftBoxResult>(message, (x, result) =>
+                {
+                    var change = Client.Server.GiftBoxes.Open(Character, x.ItemId, x.Count);
+                    result.BoxTemplateId = change.BoxTemplateId;
+                    result.Opened = change.Opened;
+                    result.RewardGold = change.Gold;
+                    result.Rewards = change.Rewards
+                        .Select(r => new RewardItem { TemplateId = r.TemplateId, Quantity = r.Quantity })
+                        .ToArray();
+                    return change.Inventory;
+                }, saveNow: true);
+                break;
             case MessageTag.GetAdminInfo:
                 Client.MemSend(MessageTag.GetAdminInfo, new AdminInfo { IsAdmin = Admin.IsAdmin(Client.UserId) });
                 break;

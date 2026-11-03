@@ -57,6 +57,12 @@ public sealed class Match(string id, string code, string ticketSecret, GameServe
     public int LeaderId { get; set; }
     public Dictionary<int, MatchPlayer> Players { get; } = new();
 
+    /// <summary>Nhân vật đã ở trong phòng lúc trận đang chơi; vẫn giữ khi họ rời phòng, để nhận thưởng cuối trận.</summary>
+    public HashSet<int> Participants { get; } = new();
+
+    /// <summary>Đã nhận báo cáo phần thưởng cuối trận (mỗi phòng chỉ một lần).</summary>
+    public bool Rewarded { get; set; }
+
     /// <summary>true khi server mở xong session, false khi thất bại hoặc phòng bị đóng.</summary>
     public TaskCompletionSource<bool> Ready { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 

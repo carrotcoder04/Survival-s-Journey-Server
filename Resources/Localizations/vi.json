@@ -40,6 +40,7 @@
     "fusion.invalid_count": "Cần đúng {0} trang bị để ghép",
     "fusion.max_rarity": "Trang bị đã ở độ hiếm cao nhất có thể ghép",
     "fusion.no_result": "Chưa có trang bị độ hiếm cao hơn cho loại này",
+    "giftbox.cannot_open": "Vật phẩm này không mở được",
     "upgrade.not_equipment": "Chỉ nâng cấp được trang bị trong túi hoặc đang mặc",
     "upgrade.max_level": "Trang bị đã đạt cấp tối đa",
     "upgrade.not_enough_materials": "Không đủ Đá cường hóa",

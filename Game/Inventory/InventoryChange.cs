@@ -41,6 +41,14 @@ public sealed class InventoryChange
         removed.Add(item.Id);
     }
 
+    /// <summary>Chụp lại tiền sau khi nơi gọi đổi thêm tiền trong cùng lock (item giữ nguyên bản đã chụp).</summary>
+    internal InventoryChange Recapture(Character character)
+    {
+        Gold = character.Gold;
+        Gem = character.Gem;
+        return this;
+    }
+
     /// <summary>Chụp kết quả. Gọi trong lock của nhân vật, sau khi thao tác xong.</summary>
     internal InventoryChange Capture(Character character, CharacterStats? combatStats)
     {

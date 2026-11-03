@@ -77,3 +77,34 @@ public partial class CombatSnapshotResult : Result
     public int CharacterId { get; set; }
     public CharacterCombatSnapshot? Snapshot { get; set; }
 }
+
+/// <summary>Một loại item thưởng: TemplateId là Id của item (ItemTemplate).</summary>
+[MemoryPackable]
+public partial class MatchRewardItem
+{
+    public ushort TemplateId { get; set; }
+    public int Quantity { get; set; }
+}
+
+/// <summary>Phần thưởng một nhân vật kiếm được trong trận.</summary>
+[MemoryPackable]
+public partial class MatchPlayerReward
+{
+    public int CharacterId { get; set; }
+    public long Gold { get; set; }
+    public MatchRewardItem[] Items { get; set; } = [];
+}
+
+/// <summary>
+/// Dedicated Server báo kết quả cuối trận (MessageTag.MatchResult), thắng hay thua đều gửi.
+/// Backend chỉ nhận một lần cho mỗi phòng và chỉ cho nhân vật đã chơi trong phòng.
+/// </summary>
+[MemoryPackable]
+public partial class MatchResultMessage
+{
+    public string MatchId { get; set; } = string.Empty;
+    public bool Victory { get; set; }
+    public int WavesCleared { get; set; }
+    public int TeamLevel { get; set; }
+    public MatchPlayerReward[] Players { get; set; } = [];
+}

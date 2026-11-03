@@ -239,6 +239,37 @@ public sealed class InventoryService(
         }
     }
 
+    /// <summary>
+    /// Trừ <paramref name="take"/> cái từ một chồng trong túi rồi thêm <paramref name="give"/> trong một thao tác (mở rương).
+    /// Chỗ trống tính sau khi trừ. Tất cả hoặc không: lỗi thì ném <see cref="InvalidException"/> và không đổi gì.
+    /// </summary>
+    public InventoryChange Exchange(
+        Character character,
+        uint itemId,
+        int take,
+        IReadOnlyList<(ushort TemplateId, int Quantity)> give)
+    {
+        lock (character.Sync)
+        {
+            var item = Find(character, itemId);
+            if (item.Container != ContainerType.Bag || take < 1 || take > item.Quantity)
+            {
+                throw new InvalidException(TextKeys.InventoryInvalidQuantity);
+            }
+
+            var freed = take == item.Quantity ? 1 : 0;
+            if (SlotsNeeded(character, give) > FreeSlots(character, ContainerType.Bag).Count() + freed)
+            {
+                throw new InvalidException(TextKeys.InventoryBagFull);
+            }
+
+            var change = new InventoryChange();
+            TakeQuantity(character, change, item, take);
+            AddCore(character, change, give);
+            return Finish(character, change);
+        }
+    }
+
     /// <summary>Tổng số lượng của một loại item trong túi (dùng cho chế tạo, nhiệm vụ thu thập...).</summary>
     public int Count(Character character, ushort templateId)
     {

@@ -9,6 +9,7 @@ using SurvivalsJourneyServer.Game;
 using SurvivalsJourneyServer.Game.Admin;
 using SurvivalsJourneyServer.Game.Currency;
 using SurvivalsJourneyServer.Game.Fusion;
+using SurvivalsJourneyServer.Game.GiftBox;
 using SurvivalsJourneyServer.Game.Inventory;
 using SurvivalsJourneyServer.Game.Matches;
 using SurvivalsJourneyServer.Game.Shop;
@@ -64,6 +65,7 @@ public static class Program
             builder.Services.Configure<FusionOptions>(builder.Configuration.GetSection(FusionOptions.SectionName));
             builder.Services.Configure<UpgradeOptions>(builder.Configuration.GetSection(UpgradeOptions.SectionName));
             builder.Services.Configure<WarehouseOptions>(builder.Configuration.GetSection(WarehouseOptions.SectionName));
+            builder.Services.Configure<GiftBoxOptions>(builder.Configuration.GetSection(GiftBoxOptions.SectionName));
             builder.Services.Configure<AdminOptions>(builder.Configuration.GetSection(AdminOptions.SectionName));
 
             builder.Services.AddDatabase(builder.Configuration);
@@ -87,7 +89,9 @@ public static class Program
             builder.Services.AddSingleton<UpgradeService>();
             builder.Services.AddSingleton<WarehouseService>();
             builder.Services.AddSingleton<AdminService>();
+            builder.Services.AddSingleton<GiftBoxService>();
             builder.Services.AddSingleton<MatchService>();
+            builder.Services.AddSingleton<MatchRewardService>();
             builder.Services.AddSingleton<TcpServer>();
 
             // Chạy theo thứ tự đăng ký: DB lỗi thì TCP server không mở cổng.

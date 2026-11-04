@@ -93,6 +93,9 @@ public partial class MatchPlayerReward
     public int CharacterId { get; set; }
     public long Gold { get; set; }
     public MatchRewardItem[] Items { get; set; } = [];
+
+    /// <summary>Vật phẩm tiêu hao đã dùng trong trận (bình máu, mana), trừ khỏi túi.</summary>
+    public MatchRewardItem[] Consumed { get; set; } = [];
 }
 
 /// <summary>

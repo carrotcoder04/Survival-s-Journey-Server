@@ -37,8 +37,11 @@ public sealed class MatchRewardService(
         var granted = new List<MatchRewardItem>();
         var lost = new List<MatchRewardItem>();
 
+        var removed = new HashSet<uint>();
         lock (character.Sync)
         {
+            // Bình đã dùng trong trận trừ trước, nhả chỗ trong túi cho phần thưởng.
+            Consume(character, reward.Consumed, changed, removed);
             currency.AddGold(character, gold);
             result.ExpGained = AddExp(character, rules, ExpOf(rules, report));
             if (!TryAdd(character, items, changed))
@@ -56,6 +59,7 @@ public sealed class MatchRewardService(
 
             result.Success = true;
             result.Items = changed.Values.ToArray();
+            result.Removed = removed.ToArray();
             result.Gold = character.Gold;
             result.Gem = character.Gem;
             result.Level = character.Level;
@@ -131,6 +135,40 @@ public sealed class MatchRewardService(
         }
 
         return merged;
+    }
+
+    /// <summary>
+    /// Trừ vật phẩm tiêu hao đã dùng trong trận. Chỉ loại Consumable; dùng nhiều hơn số đang có (đã dùng hết ở chỗ
+    /// khác) thì trừ phần còn lại. Gọi trong lock của nhân vật.
+    /// </summary>
+    private void Consume(Character character, MatchRewardItem[]? consumed, Dictionary<uint, Item> changed, HashSet<uint> removed)
+    {
+        foreach (var group in (consumed ?? []).Where(x => x.Quantity > 0).GroupBy(x => x.TemplateId))
+        {
+            if (!templates.TryGet(group.Key, out var template) || template.Type != ItemType.Consumable)
+            {
+                Log.Warning("Character {Id} báo dùng {Template} không phải vật phẩm tiêu hao, bỏ qua", character.Id, group.Key);
+                continue;
+            }
+
+            var quantity = (int)Math.Min(group.Sum(x => (long)x.Quantity), inventory.Count(character, group.Key));
+            if (quantity < 1)
+            {
+                continue;
+            }
+
+            var change = inventory.Remove(character, group.Key, quantity);
+            foreach (var item in change.Items)
+            {
+                changed[item.Id] = item;
+            }
+
+            foreach (var id in change.Removed)
+            {
+                changed.Remove(id);
+                removed.Add(id);
+            }
+        }
     }
 
     private bool TryAdd(Character character, IReadOnlyList<(ushort TemplateId, int Quantity)> items, Dictionary<uint, Item> changed)

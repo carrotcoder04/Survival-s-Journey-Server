@@ -53,6 +53,11 @@ public sealed class CombatStatsCalculator(IOptionsMonitor<UpgradeOptions> upgrad
                     })
                     .ToArray(),
                 CreatedAt = DateTime.UtcNow,
+                Consumables = character.Items
+                    .Where(x => x.Container == ContainerType.Bag && x.Template.Type == ItemType.Consumable)
+                    .GroupBy(x => x.TemplateId)
+                    .Select(g => new ConsumableStock { TemplateId = g.Key, Quantity = g.Sum(x => x.Quantity) })
+                    .ToArray(),
             };
         }
     }

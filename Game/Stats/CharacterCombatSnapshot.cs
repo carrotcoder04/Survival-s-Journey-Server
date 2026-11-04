@@ -21,6 +21,17 @@ public partial class CharacterCombatSnapshot
 
     /// <summary>Thời điểm tạo (UTC), để Dedicated biết snapshot cũ hay mới.</summary>
     public DateTime CreatedAt { get; set; }
+
+    /// <summary>Vật phẩm tiêu hao (bình máu, mana...) trong túi, gộp theo template: số bình mang vào trận.</summary>
+    public ConsumableStock[] Consumables { get; set; } = [];
+}
+
+/// <summary>Số lượng một loại vật phẩm tiêu hao trong túi.</summary>
+[MemoryPackable]
+public partial class ConsumableStock
+{
+    public ushort TemplateId { get; set; }
+    public int Quantity { get; set; }
 }
 
 /// <summary>Đồ đang mặc, để Dedicated hiển thị và chọn hiệu ứng theo vũ khí.</summary>

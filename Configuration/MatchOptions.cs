@@ -27,6 +27,21 @@ public sealed class MatchOptions
     /// <summary>Vàng tối đa một nhân vật nhận được sau một trận; báo cáo vượt mức thì bị cắt bớt.</summary>
     public long MaxRewardGold { get; set; } = 1_000_000;
 
+    /// <summary>Exp mỗi đợt đã qua.</summary>
+    public int ExpPerWave { get; set; } = 20;
+
+    /// <summary>Exp mỗi cấp đội đạt được trong trận.</summary>
+    public int ExpPerTeamLevel { get; set; } = 10;
+
+    /// <summary>Hệ số exp khi thắng; thua vẫn nhận 1x.</summary>
+    public float VictoryExpMultiplier { get; set; } = 2f;
+
+    /// <summary>Cấp nhân vật tối đa; đạt cấp này thì exp không tăng nữa.</summary>
+    public int MaxCharacterLevel { get; set; } = 50;
+
+    /// <summary>Exp cần để lên từ cấp N lên N+1 là N × giá trị này.</summary>
+    public int ExpPerLevelStep { get; set; } = 100;
+
     /// <summary>Tổng số item tối đa một nhân vật nhận được sau một trận.</summary>
     public int MaxRewardItems { get; set; } = 500;
 }

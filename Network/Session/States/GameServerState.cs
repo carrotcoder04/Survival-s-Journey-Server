@@ -154,7 +154,7 @@ public sealed class GameServerState(Client client, GameServer server) : IClientS
                 return;
             }
 
-            client.Server.MatchRewards.Grant(character, report.MatchId, report.Victory, reward);
+            client.Server.MatchRewards.Grant(character, report, reward);
             await client.Server.Persistence.SaveNowAsync(character);
             if (((IPersistentEntity)character).Persistence.HasPendingChanges)
             {
@@ -166,7 +166,7 @@ public sealed class GameServerState(Client client, GameServer server) : IClientS
 
     private async Task GrantOnlineAsync((Client Owner, Character Character) online, MatchResultMessage report, MatchPlayerReward reward)
     {
-        var result = client.Server.MatchRewards.Grant(online.Character, report.MatchId, report.Victory, reward);
+        var result = client.Server.MatchRewards.Grant(online.Character, report, reward);
         online.Owner.MemSend(MessageTag.MatchReward, result);
         await client.Server.Persistence.SaveNowAsync(online.Character);
     }

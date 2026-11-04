@@ -25,8 +25,10 @@ public sealed class MatchRewardService(
     /// Cộng thưởng trong một lock của nhân vật. Túi không đủ chỗ cho tất cả thì thêm từng loại item còn vừa,
     /// loại không vừa ghi vào <see cref="MatchRewardResult.Lost"/>. Kết quả đã chụp lại, gửi đi được ngay.
     /// </summary>
-    public MatchRewardResult Grant(Character character, string matchId, bool victory, MatchPlayerReward reward)
+    public MatchRewardResult Grant(Character character, MatchResultMessage report, MatchPlayerReward reward)
     {
+        var matchId = report.MatchId;
+        var victory = report.Victory;
         var rules = options.CurrentValue;
         var gold = Math.Clamp(reward.Gold, 0, rules.MaxRewardGold);
         var items = Sanitize(reward.Items, rules.MaxRewardItems);
@@ -38,6 +40,7 @@ public sealed class MatchRewardService(
         lock (character.Sync)
         {
             currency.AddGold(character, gold);
+            result.ExpGained = AddExp(character, rules, ExpOf(rules, report));
             if (!TryAdd(character, items, changed))
             {
                 // Túi gần đầy: thêm từng loại, loại nào không vừa thì mất.
@@ -55,14 +58,53 @@ public sealed class MatchRewardService(
             result.Items = changed.Values.ToArray();
             result.Gold = character.Gold;
             result.Gem = character.Gem;
+            result.Level = character.Level;
+            result.Exp = character.Exp;
         }
 
         result.Rewards = granted.ToArray();
         result.Lost = lost.ToArray();
-        Log.Information("Match {Match}: character {Id} nhận {Gold} vàng, {Items} item{Lost}",
-            matchId, character.Id, gold, granted.Sum(x => x.Quantity),
+        Log.Information("Match {Match}: character {Id} nhận {Gold} vàng, {Exp} exp (cấp {Level}), {Items} item{Lost}",
+            matchId, character.Id, gold, result.ExpGained, result.Level, granted.Sum(x => x.Quantity),
             lost.Count > 0 ? $", mất {lost.Sum(x => x.Quantity)} item vì túi đầy" : string.Empty);
         return result;
+    }
+
+    /// <summary>Exp của một trận, tính ở backend từ số đợt và cấp đội (không tin số exp từ Dedicated Server).</summary>
+    private static long ExpOf(MatchOptions rules, MatchResultMessage report)
+    {
+        var waves = Math.Clamp(report.WavesCleared, 0, 200);
+        var teamLevel = Math.Clamp(report.TeamLevel, 0, 100);
+        var exp = waves * rules.ExpPerWave + teamLevel * rules.ExpPerTeamLevel;
+        return (long)(exp * (report.Victory ? Math.Max(1f, rules.VictoryExpMultiplier) : 1f));
+    }
+
+    /// <summary>
+    /// Cộng exp và lên cấp liên tiếp khi đủ (cấp N cần N × <see cref="MatchOptions.ExpPerLevelStep"/> exp).
+    /// Đạt cấp tối đa thì không nhận thêm. Trả về exp thực sự nhận. Gọi trong lock của nhân vật.
+    /// </summary>
+    private static long AddExp(Character character, MatchOptions rules, long exp)
+    {
+        if (exp <= 0 || character.Level >= rules.MaxCharacterLevel)
+        {
+            return 0;
+        }
+
+        character.Exp += exp;
+        while (character.Level < rules.MaxCharacterLevel
+               && character.Exp >= (long)character.Level * Math.Max(1, rules.ExpPerLevelStep))
+        {
+            character.Exp -= (long)character.Level * Math.Max(1, rules.ExpPerLevelStep);
+            character.Level++;
+        }
+
+        if (character.Level >= rules.MaxCharacterLevel)
+        {
+            character.Exp = 0;
+        }
+
+        character.Tracking.Core.MarkDirty();
+        return exp;
     }
 
     /// <summary>Gộp các dòng cùng template, bỏ template lạ hoặc số lượng không hợp lệ, cắt theo tổng tối đa.</summary>

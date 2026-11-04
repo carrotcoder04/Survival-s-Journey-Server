@@ -13,6 +13,7 @@ using SurvivalsJourneyServer.Game.GiftBox;
 using SurvivalsJourneyServer.Game.Inventory;
 using SurvivalsJourneyServer.Game.Matches;
 using SurvivalsJourneyServer.Game.Shop;
+using SurvivalsJourneyServer.Game.Social;
 using SurvivalsJourneyServer.Game.Stats;
 using SurvivalsJourneyServer.Game.Upgrade;
 using SurvivalsJourneyServer.Game.Warehouse;
@@ -65,6 +66,7 @@ public static class Program
             builder.Services.Configure<FusionOptions>(builder.Configuration.GetSection(FusionOptions.SectionName));
             builder.Services.Configure<UpgradeOptions>(builder.Configuration.GetSection(UpgradeOptions.SectionName));
             builder.Services.Configure<WarehouseOptions>(builder.Configuration.GetSection(WarehouseOptions.SectionName));
+            builder.Services.Configure<SocialOptions>(builder.Configuration.GetSection(SocialOptions.SectionName));
             builder.Services.Configure<GiftBoxOptions>(builder.Configuration.GetSection(GiftBoxOptions.SectionName));
             builder.Services.Configure<AdminOptions>(builder.Configuration.GetSection(AdminOptions.SectionName));
 
@@ -90,6 +92,8 @@ public static class Program
             builder.Services.AddSingleton<WarehouseService>();
             builder.Services.AddSingleton<AdminService>();
             builder.Services.AddSingleton<GiftBoxService>();
+            builder.Services.AddSingleton<FriendService>();
+            builder.Services.AddSingleton<LeaderboardService>();
             builder.Services.AddSingleton<MatchService>();
             builder.Services.AddSingleton<MatchRewardService>();
             builder.Services.AddSingleton<TcpServer>();

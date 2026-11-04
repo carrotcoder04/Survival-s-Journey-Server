@@ -15,6 +15,7 @@ using SurvivalsJourneyServer.Game.GiftBox;
 using SurvivalsJourneyServer.Game.Inventory;
 using SurvivalsJourneyServer.Game.Matches;
 using SurvivalsJourneyServer.Game.Shop;
+using SurvivalsJourneyServer.Game.Social;
 using SurvivalsJourneyServer.Game.Stats;
 using SurvivalsJourneyServer.Game.Admin;
 using SurvivalsJourneyServer.Game.Upgrade;
@@ -57,6 +58,8 @@ public sealed class TcpServer : BaseTcpServer
     public WarehouseService Warehouse { get; }
     public AdminService Admin { get; }
     public GiftBoxService GiftBoxes { get; }
+    public FriendService Friends { get; }
+    public LeaderboardService Leaderboard { get; }
 
     public TcpServer(
         IOptions<ServerOptions> serverOptions,
@@ -75,7 +78,9 @@ public sealed class TcpServer : BaseTcpServer
         UpgradeService upgrade,
         WarehouseService warehouse,
         AdminService admin,
-        GiftBoxService giftBoxes) : base(serverOptions.Value.TcpPort)
+        GiftBoxService giftBoxes,
+        FriendService friends,
+        LeaderboardService leaderboard) : base(serverOptions.Value.TcpPort)
     {
         Options = serverOptions.Value;
         Db = db;
@@ -94,6 +99,8 @@ public sealed class TcpServer : BaseTcpServer
         Warehouse = warehouse;
         Admin = admin;
         GiftBoxes = giftBoxes;
+        Friends = friends;
+        Leaderboard = leaderboard;
     }
 
     /// <summary>Mọi phiên, kể cả phiên đang chờ kết nối lại (<see cref="Client.IsSuspended"/>).</summary>

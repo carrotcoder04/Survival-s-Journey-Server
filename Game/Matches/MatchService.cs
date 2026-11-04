@@ -250,6 +250,18 @@ public sealed class MatchService(IOptions<MatchOptions> options)
     }
 
     /// <summary>Nhân vật có chỗ (đang trong phòng hoặc đã giữ chỗ) ở phòng <paramref name="matchId"/> của server này không.</summary>
+    /// <summary>Mã phòng đang chờ (còn nhận người) mà nhân vật đang ở trong; null nếu không có.</summary>
+    public string? OpenRoomCodeOf(int characterId)
+    {
+        lock (sync)
+        {
+            return playerMatches.TryGetValue(characterId, out var match) && match.Status == MatchStatus.Open
+                   && match.Players.TryGetValue(characterId, out var player) && player.Connected
+                ? match.Code
+                : null;
+        }
+    }
+
     public bool HasPlayer(GameServer server, string matchId, int characterId)
     {
         lock (sync)

@@ -13,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<ItemTemplate> ItemTemplates => Set<ItemTemplate>();
     public DbSet<Item> Items => Set<Item>();
     public DbSet<ShopPurchase> ShopPurchases => Set<ShopPurchase>();
+    public DbSet<Friendship> Friendships => Set<Friendship>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -24,5 +25,6 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         builder.ApplyConfiguration(new ItemTemplateConf());
         builder.ApplyConfiguration(new ItemConf());
         builder.ApplyConfiguration(new ShopPurchaseConf());
+        builder.ApplyConfiguration(new FriendshipConf());
     }
 }

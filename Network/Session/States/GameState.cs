@@ -6,6 +6,7 @@ using SurvivalsJourneyServer.Game.Fusion;
 using SurvivalsJourneyServer.Game.Inventory;
 using SurvivalsJourneyServer.Game.Matches;
 using SurvivalsJourneyServer.Game.Shop;
+using SurvivalsJourneyServer.Game.Social;
 using SurvivalsJourneyServer.Game.Upgrade;
 using SurvivalsJourneyServer.Game.Warehouse;
 using SurvivalsJourneyServer.Localizations;
@@ -151,6 +152,136 @@ public sealed class GameState(Client client, Character character) : IClientState
             case MessageTag.QuickMatch:
                 RespondRoom(MessageTag.QuickMatch, () => Matches.QuickMatchAsync(Character));
                 break;
+            case MessageTag.GetFriends:
+                RunSocial(MessageTag.GetFriends, async () => await Friends.ListAsync(Character.Id, FindOnline));
+                break;
+            case MessageTag.SearchCharacters:
+                var search = message.Reader.MemRead<SearchCharactersRequest>()?.Name;
+                RunSocial(MessageTag.SearchCharacters,
+                    async () => new SearchCharactersResult { Results = await Friends.SearchAsync(Character.Id, search, FindOnline) });
+                break;
+            case MessageTag.SendFriendRequest:
+                RespondFriend(message, target => Friends.SendAsync(Character.Id, target));
+                break;
+            case MessageTag.AcceptFriend:
+                RespondFriend(message, from => Friends.AcceptAsync(Character.Id, from));
+                break;
+            case MessageTag.DeclineFriend:
+                RespondFriend(message, other => Friends.DeclineAsync(Character.Id, other));
+                break;
+            case MessageTag.RemoveFriend:
+                RespondFriend(message, other => Friends.RemoveAsync(Character.Id, other));
+                break;
+            case MessageTag.InviteToRoom:
+                InviteToRoom(message.Reader.MemRead<FriendActionRequest>()?.CharacterId ?? 0);
+                break;
+            case MessageTag.GetLeaderboard:
+                var friendsOnly = message.Reader.MemRead<LeaderboardRequest>()?.FriendsOnly ?? false;
+                RunSocial(MessageTag.GetLeaderboard, async () => await Leaderboard.GetAsync(Character, friendsOnly, FindOnline));
+                break;
+        }
+    }
+
+    private FriendService Friends => Client.Server.Friends;
+    private LeaderboardService Leaderboard => Client.Server.Leaderboard;
+
+    /// <summary>Nhân vật đang được một phiên giữ trong RAM (đang online), hoặc null.</summary>
+    private Character? FindOnline(int characterId)
+        => Client.Server.GetClients().Select(x => x.Character).FirstOrDefault(x => x?.Id == characterId);
+
+    /// <summary>Chạy một truy vấn bạn bè / xếp hạng (đọc DB) rồi trả kết quả về cùng tag; lỗi thì trả kết quả rỗng.</summary>
+    private void RunSocial<T>(MessageTag tag, Func<Task<T>> query) where T : class, new()
+    {
+        _ = RunAsync();
+
+        async Task RunAsync()
+        {
+            T result;
+            try
+            {
+                result = await query();
+            }
+            catch (Exception e)
+            {
+                Log.Error(e, "Character {Id} {Tag} thất bại", Character.Id, tag);
+                result = new T();
+            }
+
+            Client.MemSend(tag, result);
+        }
+    }
+
+    /// <summary>Mời một bạn đang online vào phòng chờ mình đang ở: người đó nhận RoomInviteMessage.</summary>
+    private void InviteToRoom(int friend)
+    {
+        _ = RunAsync();
+
+        async Task RunAsync()
+        {
+            var result = new FriendActionResult();
+            try
+            {
+                var code = await Friends.CheckInviteAsync(Character.Id, friend, FindOnline);
+                var invite = new RoomInviteMessage { FromId = Character.Id, FromName = Character.Name, Code = code };
+                foreach (var client in Client.Server.GetClients().Where(x => x.Character?.Id == friend))
+                {
+                    client.MemSend(MessageTag.RoomInvite, invite);
+                }
+
+                result.Success = true;
+                Log.Information("Character {Id} mời {Friend} vào phòng {Code}", Character.Id, friend, code);
+            }
+            catch (InvalidException e)
+            {
+                result.Messages = e.GetMessages(Client);
+            }
+            catch (Exception e)
+            {
+                Log.Error(e, "Character {Id} mời {Friend} vào phòng thất bại", Character.Id, friend);
+                result.Messages = [Client.GetText(TextKeys.AuthError)];
+            }
+
+            Client.MemSend(MessageTag.InviteToRoom, result);
+        }
+    }
+
+    /// <summary>
+    /// Một thao tác bạn bè với nhân vật trong request: trả kết quả kèm danh sách mới cùng tag, rồi báo người kia
+    /// (nếu đang online) để họ tải lại danh sách.
+    /// </summary>
+    private void RespondFriend(Message<MessageTag> message, Func<int, Task> action)
+    {
+        var tag = message.Tag;
+        var other = message.Reader.MemRead<FriendActionRequest>()?.CharacterId ?? 0;
+        _ = RunAsync();
+
+        async Task RunAsync()
+        {
+            var result = new FriendActionResult();
+            try
+            {
+                await action(other);
+                result.Success = true;
+                result.List = await Friends.ListAsync(Character.Id, FindOnline);
+            }
+            catch (InvalidException e)
+            {
+                result.Messages = e.GetMessages(Client);
+            }
+            catch (Exception e)
+            {
+                Log.Error(e, "Character {Id} {Tag} thất bại", Character.Id, tag);
+                result.Messages = [Client.GetText(TextKeys.AuthError)];
+            }
+
+            Client.MemSend(tag, result);
+            if (result.Success)
+            {
+                foreach (var client in Client.Server.GetClients().Where(x => x.Character?.Id == other))
+                {
+                    client.MemSend(MessageTag.FriendUpdate, new EmptyMessage());
+                }
+            }
         }
     }
 

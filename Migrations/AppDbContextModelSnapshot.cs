@@ -122,6 +122,27 @@ namespace SurvivalsJourneyServer.Migrations
                     b.ToTable("Stats");
                 });
 
+            modelBuilder.Entity("SurvivalsJourneyServer.Data.Models.Friendship", b =>
+                {
+                    b.Property<int>("CharacterId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FriendId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime(6)");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint unsigned");
+
+                    b.HasKey("CharacterId", "FriendId");
+
+                    b.HasIndex("FriendId");
+
+                    b.ToTable("Friendships");
+                });
+
             modelBuilder.Entity("SurvivalsJourneyServer.Data.Models.Item", b =>
                 {
                     b.Property<uint>("Id")
@@ -271,6 +292,21 @@ namespace SurvivalsJourneyServer.Migrations
                     b.HasOne("SurvivalsJourneyServer.Data.Models.Character", null)
                         .WithOne("Stats")
                         .HasForeignKey("SurvivalsJourneyServer.Data.Models.CharacterStats", "CharId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SurvivalsJourneyServer.Data.Models.Friendship", b =>
+                {
+                    b.HasOne("SurvivalsJourneyServer.Data.Models.Character", null)
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SurvivalsJourneyServer.Data.Models.Character", null)
+                        .WithMany()
+                        .HasForeignKey("FriendId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

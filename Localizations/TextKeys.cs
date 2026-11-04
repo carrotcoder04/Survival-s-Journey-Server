@@ -67,6 +67,18 @@ public static class TextKeys
 
     public const string GiftBoxCannotOpen = "giftbox.cannot_open";
 
+    public const string FriendNotFound = "friend.not_found";
+    public const string FriendSelf = "friend.self";
+    public const string FriendAlready = "friend.already";
+    public const string FriendAlreadySent = "friend.already_sent";
+    public const string FriendNoRequest = "friend.no_request";
+    public const string FriendInviteNoRoom = "friend.invite_no_room";
+    public const string FriendOffline = "friend.offline";
+    public const string FriendInRoom = "friend.in_room";
+
+    /// <summary>{0}: số bạn tối đa.</summary>
+    public const string FriendLimit = "friend.limit";
+
     public const string RoomNoServer = "room.no_server";
     public const string RoomAllocateFailed = "room.allocate_failed";
     public const string RoomNotFound = "room.not_found";

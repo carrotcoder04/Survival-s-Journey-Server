@@ -8,7 +8,7 @@ using SurvivalsJourneyServer.Game.Inventory;
 using SurvivalsJourneyServer.Localizations;
 using Serilog;
 
-namespace SurvivalsJourneyServer.Game.Fusion;
+namespace SurvivalsJourneyServer.Game.EquipmentFusion;
 
 /// <summary>
 /// Ghép trang bị: N món trong túi cùng loại (vũ khí/giáp/phụ kiện), cùng độ hiếm, chưa nâng cấp

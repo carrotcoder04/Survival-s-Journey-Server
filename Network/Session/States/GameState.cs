@@ -2,7 +2,7 @@ using SurvivalsJourneyServer.Configuration;
 using SurvivalsJourneyServer.Data.Models;
 using SurvivalsJourneyServer.Exceptions;
 using SurvivalsJourneyServer.Game.Admin;
-using SurvivalsJourneyServer.Game.Fusion;
+using SurvivalsJourneyServer.Game.EquipmentFusion;
 using SurvivalsJourneyServer.Game.Inventory;
 using SurvivalsJourneyServer.Game.Matches;
 using SurvivalsJourneyServer.Game.Shop;

@@ -1,6 +1,6 @@
 using SurvivalsJourneyServer.Data.Models;
 
-namespace SurvivalsJourneyServer.Game;
+namespace SurvivalsJourneyServer.Game.Characters;
 
 /// <summary>
 /// Tạo nhân vật mới với chỉ số khởi đầu theo hệ (Pháp sư, Xạ thủ, Đấu sĩ, Đỡ đòn).

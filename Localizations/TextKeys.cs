@@ -78,6 +78,7 @@ public static class TextKeys
 
     public const string ChatEmpty = "chat.empty";
     public const string ChatTooFast = "chat.too_fast";
+    public const string ChatNoRoom = "chat.no_room";
 
     /// <summary>{0}: số bạn tối đa.</summary>
     public const string FriendLimit = "friend.limit";

@@ -1,6 +1,7 @@
 using System.Text;
 using SurvivalsJourneyServer.Data.Models;
 using SurvivalsJourneyServer.Exceptions;
+using SurvivalsJourneyServer.Game.Matches;
 using SurvivalsJourneyServer.Localizations;
 using SurvivalsJourneyServer.Network.Messages;
 using Serilog;
@@ -8,22 +9,26 @@ using Serilog;
 namespace SurvivalsJourneyServer.Game.Social;
 
 /// <summary>
-/// Chat ở sảnh: kênh chung cho mọi người đang online và tin riêng giữa hai người bạn đang online.
+/// Chat ngoài trận: kênh chung cho mọi người đang online, kênh phòng cho những người cùng phòng (phòng chờ hoặc trận)
+/// và tin riêng giữa hai người bạn đang online.
 /// Chỉ giữ trong RAM một ít tin gần đây để người mới vào sảnh thấy lại (không lưu DB).
 /// Tin được làm sạch (một dòng, bỏ ký tự điều khiển và dấu &lt; &gt;, tối đa <see cref="MaxLength"/> ký tự)
 /// và giới hạn tốc độ gửi theo nhân vật. Service không gửi gì qua mạng: GameState gửi tin cho người nhận.
 /// </summary>
-public sealed class ChatService(FriendService friends)
+public sealed class ChatService(FriendService friends, MatchService matches)
 {
     public const int MaxLength = 120;
     private const int WorldHistory = 40;
     private const int PrivateHistory = 300;
+    private const int RoomHistory = 30;
     private const int SendsPerWindow = 5;
     private static readonly TimeSpan Window = TimeSpan.FromSeconds(10);
 
     private readonly Lock sync = new();
     private readonly LinkedList<ChatMessage> world = new();
     private readonly LinkedList<ChatMessage> privates = new();
+    // Mã phòng -> tin gần đây của phòng đó (bỏ khi phòng không còn ai hỏi tới, xem PruneRooms).
+    private readonly Dictionary<string, LinkedList<ChatMessage>> rooms = new();
     private readonly Dictionary<int, Queue<DateTime>> sends = new();
     private long nextId;
 
@@ -37,6 +42,32 @@ public sealed class ChatService(FriendService friends)
             var message = Create(ChatChannel.World, from, 0, string.Empty, clean);
             Append(world, message, WorldHistory);
             return message;
+        }
+    }
+
+    /// <summary>
+    /// Tin kênh phòng: gửi vào phòng <paramref name="from"/> đang ở. Trả về tin và những người trong phòng (người nhận).
+    /// </summary>
+    public (ChatMessage Message, int[] Members) SendRoom(Character from, string? text)
+    {
+        var clean = Clean(text);
+        if (!matches.TryGetRoomMembers(from.Id, out var code, out var members))
+        {
+            throw new InvalidException(TextKeys.ChatNoRoom);
+        }
+
+        lock (sync)
+        {
+            Check(from.Id, clean);
+            var message = Create(ChatChannel.Room, from, 0, code, clean);
+            if (!rooms.TryGetValue(code, out var list))
+            {
+                rooms[code] = list = new LinkedList<ChatMessage>();
+            }
+
+            Append(list, message, RoomHistory);
+            PruneRooms();
+            return (message, members);
         }
     }
 
@@ -62,14 +93,34 @@ public sealed class ChatService(FriendService friends)
         }
     }
 
-    /// <summary>Tin kênh chung gần đây và tin riêng có mình, theo thứ tự gửi.</summary>
+    /// <summary>Tin kênh chung gần đây, tin của phòng mình đang ở và tin riêng có mình, theo thứ tự gửi.</summary>
     public ChatMessage[] History(int me)
     {
+        IEnumerable<ChatMessage> room = [];
         lock (sync)
         {
-            return world.Concat(privates.Where(x => x.FromId == me || x.ToId == me))
+            if (matches.TryGetRoomMembers(me, out var code, out _) && rooms.TryGetValue(code, out var list))
+            {
+                room = list.ToArray();
+            }
+
+            return world.Concat(room).Concat(privates.Where(x => x.FromId == me || x.ToId == me))
                 .OrderBy(x => x.Id)
                 .ToArray();
+        }
+    }
+
+    /// <summary>Gọi trong lock: giữ lịch sử tối đa 200 phòng gần nhất (phòng cũ đã đóng thì bỏ).</summary>
+    private void PruneRooms()
+    {
+        if (rooms.Count <= 200)
+        {
+            return;
+        }
+
+        foreach (var code in rooms.OrderBy(x => x.Value.Last?.Value.Id ?? 0).Take(rooms.Count - 200).Select(x => x.Key).ToArray())
+        {
+            rooms.Remove(code);
         }
     }
 

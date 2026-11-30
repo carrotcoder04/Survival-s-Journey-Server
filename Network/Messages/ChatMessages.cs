@@ -9,9 +9,12 @@ public enum ChatChannel : byte
 
     /// <summary>Tin riêng giữa hai người đã kết bạn.</summary>
     Private = 1,
+
+    /// <summary>Kênh phòng: những người đang cùng một phòng (phòng chờ hoặc trận đang chơi). ToName là mã phòng.</summary>
+    Room = 2,
 }
 
-/// <summary>MessageTag.ChatSend: gửi một tin. ToId chỉ dùng cho tin riêng.</summary>
+/// <summary>MessageTag.ChatSend: gửi một tin. ToId chỉ dùng cho tin riêng; kênh phòng gửi vào phòng mình đang ở.</summary>
 [MemoryPackable]
 public partial class ChatSendRequest
 {
@@ -42,7 +45,9 @@ public partial class ChatMessage
     public long SentAt { get; set; }
 }
 
-/// <summary>Trả lời MessageTag.ChatHistory: tin gần đây của kênh chung và tin riêng của mình, cũ trước mới sau.</summary>
+/// <summary>
+/// Trả lời MessageTag.ChatHistory: tin gần đây của kênh chung, của phòng mình đang ở và tin riêng của mình, cũ trước mới sau.
+/// </summary>
 [MemoryPackable]
 public partial class ChatHistoryResult
 {

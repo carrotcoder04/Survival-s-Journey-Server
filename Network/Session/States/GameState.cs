@@ -195,7 +195,8 @@ public sealed class GameState(Client client, Character character) : IClientState
     private ChatService Chat => Client.Server.Chat;
 
     /// <summary>
-    /// Gửi một tin chat: kênh chung tới mọi người đang trong game, tin riêng tới người nhận và chính mình.
+    /// Gửi một tin chat: kênh chung tới mọi người đang trong game, kênh phòng tới những người cùng phòng,
+    /// tin riêng tới người nhận và chính mình.
     /// Trả ChatSendResult về cùng tag (lỗi: rỗng, gửi quá nhanh, không phải bạn, bạn offline).
     /// </summary>
     private void SendChat(ChatSendRequest request)
@@ -207,11 +208,27 @@ public sealed class GameState(Client client, Character character) : IClientState
             var result = new ChatSendResult();
             try
             {
-                var chat = request.Channel == ChatChannel.Private
-                    ? await Chat.SendPrivateAsync(Character, request.ToId, request.Text, FindOnline)
-                    : Chat.SendWorld(Character, request.Text);
-                var receivers = Client.Server.GetClients().Where(x => x.Character != null
-                    && (chat.Channel == ChatChannel.World || x.Character.Id == chat.FromId || x.Character.Id == chat.ToId));
+                ChatMessage chat;
+                int[] roomMembers = [];
+                switch (request.Channel)
+                {
+                    case ChatChannel.Private:
+                        chat = await Chat.SendPrivateAsync(Character, request.ToId, request.Text, FindOnline);
+                        break;
+                    case ChatChannel.Room:
+                        (chat, roomMembers) = Chat.SendRoom(Character, request.Text);
+                        break;
+                    default:
+                        chat = Chat.SendWorld(Character, request.Text);
+                        break;
+                }
+
+                var receivers = Client.Server.GetClients().Where(x => x.Character != null && chat.Channel switch
+                {
+                    ChatChannel.World => true,
+                    ChatChannel.Room => roomMembers.Contains(x.Character.Id),
+                    _ => x.Character.Id == chat.FromId || x.Character.Id == chat.ToId,
+                });
                 foreach (var client in receivers)
                 {
                     client.MemSend(MessageTag.ChatMessage, chat);

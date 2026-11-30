@@ -285,6 +285,29 @@ public sealed class MatchService(IOptions<MatchOptions> options)
         }
     }
 
+    /// <summary>
+    /// Phòng (đang chờ hoặc đang chơi) mà nhân vật đang ở hoặc giữ chỗ: mã phòng và những người trong phòng.
+    /// False nếu không ở phòng nào. Dùng cho kênh chat phòng.
+    /// </summary>
+    public bool TryGetRoomMembers(int characterId, out string code, out int[] members)
+    {
+        lock (sync)
+        {
+            if (playerMatches.TryGetValue(characterId, out var match)
+                && match.Status is MatchStatus.Open or MatchStatus.Playing
+                && match.Players.ContainsKey(characterId))
+            {
+                code = match.Code;
+                members = match.Players.Keys.ToArray();
+                return true;
+            }
+
+            code = string.Empty;
+            members = [];
+            return false;
+        }
+    }
+
     public bool HasPlayer(GameServer server, string matchId, int characterId)
     {
         lock (sync)

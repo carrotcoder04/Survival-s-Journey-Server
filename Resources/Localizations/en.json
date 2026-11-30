@@ -49,6 +49,7 @@
     "friend.invite_no_room": "Join a waiting room before inviting friends",
     "chat.empty": "The message is empty",
     "chat.too_fast": "You are sending too fast, wait a moment",
+    "chat.no_room": "You are not in a room",
     "friend.offline": "This friend is offline",
     "friend.in_room": "This friend is already in the room",
     "friend.limit": "Friend limit of {0} reached",

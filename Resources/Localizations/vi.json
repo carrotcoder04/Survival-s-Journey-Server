@@ -49,6 +49,7 @@
     "friend.invite_no_room": "Bạn cần ở trong một phòng chờ để mời bạn",
     "chat.empty": "Tin nhắn trống",
     "chat.too_fast": "Bạn gửi quá nhanh, chờ một chút nhé",
+    "chat.no_room": "Bạn chưa ở trong phòng nào",
     "friend.offline": "Bạn này đang offline",
     "friend.in_room": "Bạn này đã ở trong phòng",
     "friend.limit": "Đã đạt tối đa {0} bạn",

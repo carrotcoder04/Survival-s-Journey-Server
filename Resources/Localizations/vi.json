@@ -47,6 +47,8 @@
     "friend.already_sent": "Đã gửi lời mời, đang chờ trả lời",
     "friend.no_request": "Không có lời mời này",
     "friend.invite_no_room": "Bạn cần ở trong một phòng chờ để mời bạn",
+    "chat.empty": "Tin nhắn trống",
+    "chat.too_fast": "Bạn gửi quá nhanh, chờ một chút nhé",
     "friend.offline": "Bạn này đang offline",
     "friend.in_room": "Bạn này đã ở trong phòng",
     "friend.limit": "Đã đạt tối đa {0} bạn",
@@ -59,6 +61,7 @@
     "room.not_found": "Không tìm thấy phòng",
     "room.full": "Phòng đã đủ người",
     "room.started": "Trận đấu đã bắt đầu",
+    "room.no_match_to_rejoin": "Không có trận nào để vào lại",
     "server.login_failed": "Sai secret của máy chủ"
   }
 }

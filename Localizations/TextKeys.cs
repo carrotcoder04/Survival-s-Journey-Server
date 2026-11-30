@@ -76,6 +76,9 @@ public static class TextKeys
     public const string FriendOffline = "friend.offline";
     public const string FriendInRoom = "friend.in_room";
 
+    public const string ChatEmpty = "chat.empty";
+    public const string ChatTooFast = "chat.too_fast";
+
     /// <summary>{0}: số bạn tối đa.</summary>
     public const string FriendLimit = "friend.limit";
 
@@ -84,5 +87,6 @@ public static class TextKeys
     public const string RoomNotFound = "room.not_found";
     public const string RoomFull = "room.full";
     public const string RoomStarted = "room.started";
+    public const string RoomNoMatchToRejoin = "room.no_match_to_rejoin";
     public const string ServerLoginFailed = "server.login_failed";
 }

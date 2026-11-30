@@ -152,6 +152,15 @@ public sealed class GameState(Client client, Character character) : IClientState
             case MessageTag.QuickMatch:
                 RespondRoom(MessageTag.QuickMatch, () => Matches.QuickMatchAsync(Character));
                 break;
+            case MessageTag.RejoinMatch:
+                RespondRoom(MessageTag.RejoinMatch, () => Task.FromResult(Matches.Rejoin(Character)));
+                break;
+            case MessageTag.ChatSend:
+                SendChat(message.Reader.MemRead<ChatSendRequest>() ?? new ChatSendRequest());
+                break;
+            case MessageTag.ChatHistory:
+                Client.MemSend(MessageTag.ChatHistory, new ChatHistoryResult { Messages = Chat.History(Character.Id) });
+                break;
             case MessageTag.GetFriends:
                 RunSocial(MessageTag.GetFriends, async () => await Friends.ListAsync(Character.Id, FindOnline));
                 break;
@@ -183,6 +192,46 @@ public sealed class GameState(Client client, Character character) : IClientState
     }
 
     private FriendService Friends => Client.Server.Friends;
+    private ChatService Chat => Client.Server.Chat;
+
+    /// <summary>
+    /// Gửi một tin chat: kênh chung tới mọi người đang trong game, tin riêng tới người nhận và chính mình.
+    /// Trả ChatSendResult về cùng tag (lỗi: rỗng, gửi quá nhanh, không phải bạn, bạn offline).
+    /// </summary>
+    private void SendChat(ChatSendRequest request)
+    {
+        _ = RunAsync();
+
+        async Task RunAsync()
+        {
+            var result = new ChatSendResult();
+            try
+            {
+                var chat = request.Channel == ChatChannel.Private
+                    ? await Chat.SendPrivateAsync(Character, request.ToId, request.Text, FindOnline)
+                    : Chat.SendWorld(Character, request.Text);
+                var receivers = Client.Server.GetClients().Where(x => x.Character != null
+                    && (chat.Channel == ChatChannel.World || x.Character.Id == chat.FromId || x.Character.Id == chat.ToId));
+                foreach (var client in receivers)
+                {
+                    client.MemSend(MessageTag.ChatMessage, chat);
+                }
+
+                result.Success = true;
+            }
+            catch (InvalidException e)
+            {
+                result.Messages = e.GetMessages(Client);
+            }
+            catch (Exception e)
+            {
+                Log.Error(e, "Character {Id} gửi chat thất bại", Character.Id);
+                result.Messages = [Client.GetText(TextKeys.AuthError)];
+            }
+
+            Client.MemSend(MessageTag.ChatSend, result);
+        }
+    }
     private LeaderboardService Leaderboard => Client.Server.Leaderboard;
 
     /// <summary>Nhân vật đang được một phiên giữ trong RAM (đang online), hoặc null.</summary>

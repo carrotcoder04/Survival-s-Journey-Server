@@ -60,6 +60,7 @@ public sealed class TcpServer : BaseTcpServer
     public GiftBoxService GiftBoxes { get; }
     public FriendService Friends { get; }
     public LeaderboardService Leaderboard { get; }
+    public ChatService Chat { get; }
 
     public TcpServer(
         IOptions<ServerOptions> serverOptions,
@@ -80,7 +81,8 @@ public sealed class TcpServer : BaseTcpServer
         AdminService admin,
         GiftBoxService giftBoxes,
         FriendService friends,
-        LeaderboardService leaderboard) : base(serverOptions.Value.TcpPort)
+        LeaderboardService leaderboard,
+        ChatService chat) : base(serverOptions.Value.TcpPort)
     {
         Options = serverOptions.Value;
         Db = db;
@@ -101,6 +103,7 @@ public sealed class TcpServer : BaseTcpServer
         GiftBoxes = giftBoxes;
         Friends = friends;
         Leaderboard = leaderboard;
+        Chat = chat;
     }
 
     /// <summary>Mọi phiên, kể cả phiên đang chờ kết nối lại (<see cref="Client.IsSuspended"/>).</summary>

@@ -94,6 +94,7 @@ public static class Program
             builder.Services.AddSingleton<GiftBoxService>();
             builder.Services.AddSingleton<FriendService>();
             builder.Services.AddSingleton<LeaderboardService>();
+            builder.Services.AddSingleton<ChatService>();
             builder.Services.AddSingleton<MatchService>();
             builder.Services.AddSingleton<MatchRewardService>();
             builder.Services.AddSingleton<TcpServer>();

@@ -47,6 +47,8 @@
     "friend.already_sent": "Request already sent",
     "friend.no_request": "No such request",
     "friend.invite_no_room": "Join a waiting room before inviting friends",
+    "chat.empty": "The message is empty",
+    "chat.too_fast": "You are sending too fast, wait a moment",
     "friend.offline": "This friend is offline",
     "friend.in_room": "This friend is already in the room",
     "friend.limit": "Friend limit of {0} reached",
@@ -59,6 +61,7 @@
     "room.not_found": "Room not found",
     "room.full": "Room is full",
     "room.started": "The match has already started",
+    "room.no_match_to_rejoin": "There is no match to rejoin",
     "server.login_failed": "Wrong server secret"
   }
 }

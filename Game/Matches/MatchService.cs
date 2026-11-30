@@ -173,12 +173,15 @@ public sealed class MatchService(IOptions<MatchOptions> options)
                 throw new InvalidException(TextKeys.RoomNotFound);
             }
 
+            var now = Environment.TickCount64;
             if (match.Status == MatchStatus.Playing)
             {
-                throw new InvalidException(TextKeys.RoomStarted);
+                // Người đã chơi trong trận này (rớt mạng, thoát game) được vào lại bằng mã phòng.
+                return match.Participants.Contains(character.Id)
+                    ? Reserve(match, character, now)
+                    : throw new InvalidException(TextKeys.RoomStarted);
             }
 
-            var now = Environment.TickCount64;
             Prune(match, now);
             if (!match.Players.ContainsKey(character.Id) && match.CountActive(now) >= options.MaxPlayers)
             {
@@ -186,6 +189,26 @@ public sealed class MatchService(IOptions<MatchOptions> options)
             }
 
             return Reserve(match, character, now);
+        }
+    }
+
+    /// <summary>
+    /// Vé vào lại trận đang chơi mà nhân vật đã tham gia (rớt mạng, tắt game rồi đăng nhập lại).
+    /// Dedicated Server vẫn giữ nhân vật trong trận và trao lại cho kết nối mới.
+    /// </summary>
+    public RoomTicket Rejoin(Character character)
+    {
+        lock (sync)
+        {
+            var match = matches.Values.FirstOrDefault(m =>
+                m.Status == MatchStatus.Playing && !m.Rewarded && m.Participants.Contains(character.Id));
+            if (match == null)
+            {
+                throw new InvalidException(TextKeys.RoomNoMatchToRejoin);
+            }
+
+            Log.Information("Character {Id} rejoins match {Code}", character.Id, match.Code);
+            return Reserve(match, character, Environment.TickCount64);
         }
     }
 

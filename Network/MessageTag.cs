@@ -65,6 +65,14 @@ public enum MessageTag
     RoomInvite = 148,
     GetLeaderboard = 150,
 
+    // GameState: chat ở sảnh.
+    /// <summary>Request ChatSendRequest, response ChatSendResult. Tin đã gửi về qua ChatMessage.</summary>
+    ChatSend = 160,
+    /// <summary>Backend đẩy xuống một tin (ChatMessage): kênh chung cho mọi người, tin riêng cho hai người.</summary>
+    ChatMessage = 161,
+    /// <summary>Request EmptyMessage, response ChatHistoryResult (tin gần đây).</summary>
+    ChatHistory = 162,
+
     // GameState: lệnh cheat cho admin (AdminOptions). Request và response dùng chung tag.
     /// <summary>Request EmptyMessage, response AdminInfo.</summary>
     GetAdminInfo = 120,
@@ -78,6 +86,11 @@ public enum MessageTag
     QuickMatch = 73,
     /// <summary>Backend gửi xuống người chơi khi trận kết thúc và phần thưởng đã vào túi (MatchRewardResult).</summary>
     MatchReward = 74,
+    /// <summary>
+    /// Request EmptyMessage, response RoomTicketResult: vé vào lại trận đang chơi mà nhân vật đã tham gia rồi rớt mạng.
+    /// Không có trận nào thì Success = false.
+    /// </summary>
+    RejoinMatch = 75,
 
     // Dedicated Server. ServerLogin gửi từ AuthState, các tag còn lại thuộc GameServerState.
     ServerLogin = 80,

@@ -11,6 +11,7 @@ using SurvivalsJourneyServer.Game.Currency;
 using SurvivalsJourneyServer.Game.EquipmentFusion;
 using SurvivalsJourneyServer.Game.GiftBox;
 using SurvivalsJourneyServer.Game.Inventory;
+using SurvivalsJourneyServer.Game.Lobby;
 using SurvivalsJourneyServer.Game.Matches;
 using SurvivalsJourneyServer.Game.Shop;
 using SurvivalsJourneyServer.Game.Social;
@@ -95,6 +96,7 @@ public static class Program
             builder.Services.AddSingleton<FriendService>();
             builder.Services.AddSingleton<LeaderboardService>();
             builder.Services.AddSingleton<ChatService>();
+            builder.Services.AddSingleton<LobbyService>();
             builder.Services.AddSingleton<MatchService>();
             builder.Services.AddSingleton<MatchRewardService>();
             builder.Services.AddSingleton<TcpServer>();
@@ -107,6 +109,7 @@ public static class Program
             builder.Services.AddHostedService<PersistenceHostedService>();
             builder.Services.AddHostedService<TcpHostedService>();
             builder.Services.AddHostedService<SessionMonitorService>();
+            builder.Services.AddHostedService<LobbyBroadcastService>();
 
             using var host = builder.Build();
             Log.Information("Survival's Journey server starting ({Environment})", builder.Environment.EnvironmentName);

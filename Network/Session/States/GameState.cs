@@ -4,6 +4,7 @@ using SurvivalsJourneyServer.Exceptions;
 using SurvivalsJourneyServer.Game.Admin;
 using SurvivalsJourneyServer.Game.EquipmentFusion;
 using SurvivalsJourneyServer.Game.Inventory;
+using SurvivalsJourneyServer.Game.Lobby;
 using SurvivalsJourneyServer.Game.Matches;
 using SurvivalsJourneyServer.Game.Shop;
 using SurvivalsJourneyServer.Game.Social;
@@ -184,6 +185,21 @@ public sealed class GameState(Client client, Character character) : IClientState
             case MessageTag.InviteToRoom:
                 InviteToRoom(message.Reader.MemRead<FriendActionRequest>()?.CharacterId ?? 0);
                 break;
+            case MessageTag.LobbyEnter:
+                var enter = message.Reader.MemRead<LobbyEnterRequest>() ?? new LobbyEnterRequest();
+                Client.MemSend(MessageTag.LobbyEnter, Lobby.Enter(Client, Character, enter.X, enter.Y));
+                break;
+            case MessageTag.LobbyMove:
+                var move = message.Reader.MemRead<LobbyMoveRequest>();
+                if (move != null)
+                {
+                    Lobby.Move(Character.Id, move.X, move.Y, move.Moving, move.FlipX);
+                }
+
+                break;
+            case MessageTag.LobbyLeave:
+                Lobby.Leave(Character.Id);
+                break;
             case MessageTag.GetLeaderboard:
                 var friendsOnly = message.Reader.MemRead<LeaderboardRequest>()?.FriendsOnly ?? false;
                 RunSocial(MessageTag.GetLeaderboard, async () => await Leaderboard.GetAsync(Character, friendsOnly, FindOnline));
@@ -193,6 +209,7 @@ public sealed class GameState(Client client, Character character) : IClientState
 
     private FriendService Friends => Client.Server.Friends;
     private ChatService Chat => Client.Server.Chat;
+    private LobbyService Lobby => Client.Server.Lobby;
 
     /// <summary>
     /// Gửi một tin chat: kênh chung tới mọi người đang trong game, kênh phòng tới những người cùng phòng,
@@ -519,14 +536,18 @@ public sealed class GameState(Client client, Character character) : IClientState
 
     public void OnClosed()
     {
+        Lobby.Leave(Character.Id);
         Matches.OnPlayerClosed(Character.Id);
     }
 
+    /// <summary>Rớt mạng: rời map sảnh ngay; kết nối lại được thì client tự gửi LobbyEnter lần nữa.</summary>
     public void OnDisconnect(IProtocol<MessageTag> protocol)
     {
+        Lobby.Leave(Character.Id);
     }
 
     public void OnLeave()
     {
+        Lobby.Leave(Character.Id);
     }
 }

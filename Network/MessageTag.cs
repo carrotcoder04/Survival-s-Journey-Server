@@ -104,4 +104,14 @@ public enum MessageTag
     GetCombatSnapshot = 86,
     /// <summary>Dedicated Server báo kết quả và phần thưởng cuối trận (thắng hay thua), gửi trước MatchClosed. Không trả lời.</summary>
     MatchResult = 87,
+
+    // GameState: nhìn thấy nhau ở map sảnh (Home).
+    /// <summary>Request LobbyEnterRequest, response LobbySnapshot.</summary>
+    LobbyEnter = 170,
+    /// <summary>Request LobbyMoveRequest, không trả lời.</summary>
+    LobbyMove = 171,
+    /// <summary>Request EmptyMessage, không trả lời.</summary>
+    LobbyLeave = 172,
+    /// <summary>Backend đẩy xuống người trong kênh sảnh (LobbyUpdate).</summary>
+    LobbyUpdate = 173,
 }
